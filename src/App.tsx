@@ -196,24 +196,24 @@ function SiteHeader({ onEnquire, onLogin, onCart, cartCount, learner }: { onEnqu
       <BrandLockup />
       <nav className="desktop-nav" aria-label="Primary navigation">
         <NavLink to="/media">Media</NavLink>
-        <NavLink to="/brand">Brand &amp; Marketing</NavLink>
+        <NavLink to="/brand">Brand</NavLink>
         <NavLink to="/learn">Learn</NavLink>
         <NavLink to="/portfolio">Work</NavLink>
       </nav>
       <div className="header-actions">
         <button className="text-button login-button" onClick={onLogin}><UserRound size={17} /> {learner ? "My Learn" : "Sign in"}</button>
-        <button className="header-cart" onClick={onCart} aria-label={`Open course cart, ${cartCount} ${cartCount === 1 ? "course" : "courses"}`}><ShoppingBag size={18} /><span aria-live="polite">{cartCount}</span></button>
+        <button className="header-cart" onClick={onCart} aria-label={`Open course cart, ${cartCount} ${cartCount === 1 ? "course" : "courses"}`}><ShoppingBag size={18} />{cartCount > 0 && <span aria-live="polite">{cartCount}</span>}</button>
         <button className="pill-button pill-button--dark" onClick={onEnquire}>Start a project <ArrowRight size={17} /></button>
         <button className="menu-button" onClick={() => setOpen((value) => !value)} aria-expanded={open} aria-controls="mobile-menu" aria-label={open ? "Close menu" : "Open menu"}>
           {open ? <X /> : <Menu />}
         </button>
       </div>
       <div id="mobile-menu" className={cx("mobile-menu", open && "is-open")}>
-        {primaryPillars.map((pillar) => <Link key={pillar.key} to={pillar.href}><span>{pillar.index}</span>{pillar.key === "brand" ? "brand & marketing" : pillar.key}</Link>)}
-        <Link to="/portfolio"><span>04</span>Work</Link>
+        {primaryPillars.map((pillar) => <Link key={pillar.key} to={pillar.href}>{pillar.key === "brand" ? "Brand & Marketing" : pillar.eyebrow}</Link>)}
+        <Link to="/portfolio">Work</Link>
         <div className="mobile-menu-actions">
           <button onClick={() => { setOpen(false); onLogin(); }}>{learner ? "My Learn" : "Sign in"}</button>
-          <button onClick={() => { setOpen(false); onCart(); }}>Course cart ({cartCount})</button>
+          <button onClick={() => { setOpen(false); onCart(); }}>Cart{cartCount > 0 ? ` (${cartCount})` : ""}</button>
           <button onClick={() => { setOpen(false); onEnquire(); }}>Start a project</button>
         </div>
       </div>
@@ -226,29 +226,22 @@ function HomePage({ onEnquire }: { onEnquire: () => void }) {
     <>
       <section className="home-hero section-shell">
         <div className="hero-copy">
-          <p className="eyebrow reveal-item">Hausa-rooted / digitally fluent</p>
           <h1 className="display-title">
-            <span className="reveal-item">Make it.</span>
-            <span className="reveal-item display-title--outline">Mean something.</span>
+            <span className="reveal-item">Make it</span>
+            <span className="reveal-item display-title--accent">mean something.</span>
           </h1>
           <div className="hero-copy__bottom reveal-item">
-            <p>Media, brand direction and practical learning — made with clarity.</p>
+            <p>Media, brand direction, and practical courses.</p>
             <div className="button-row">
-              <button className="pill-button pill-button--pink" onClick={onEnquire}>Start something <ArrowRight size={18} /></button>
-              <Link className="circle-link" to="/portfolio" aria-label="See our work"><ArrowDown size={20} /></Link>
+              <button className="pill-button pill-button--pink" onClick={onEnquire}>Start a project <ArrowRight size={18} /></button>
+              <Link className="inline-link" to="/portfolio">See work <ArrowRight size={17} /></Link>
             </div>
           </div>
         </div>
-        <div className="hero-art" aria-hidden="true">
-          <div className="hero-art__card hero-art__card--back"><span>HAUSA</span></div>
-          <div className="hero-art__card hero-art__card--middle"><span>ENGLISH</span></div>
-          <div className="hero-art__card hero-art__card--front">
-            <img src="/assets/samples/media-production.jpg" alt="" />
+        <div className="hero-art">
+          <div className="hero-art__frame">
+            <img src="/assets/samples/media-production.jpg" alt="Creative director reviewing a commercial film shoot" fetchPriority="high" />
           </div>
-          <span className="orbit-label orbit-label--one">MEDIA</span>
-          <span className="orbit-label orbit-label--two">BRAND</span>
-          <span className="orbit-label orbit-label--three">LEARN</span>
-          <span className="orbit-label orbit-label--four">HAUSA</span>
         </div>
       </section>
       <StackedPillars />
@@ -280,7 +273,7 @@ function BrandStoryGrid({ onEnquire }: { onEnquire: () => void }) {
   return (
     <section className="brand-story-section section-shell" aria-labelledby="brand-stories-title">
       <div className="section-heading section-heading--row">
-        <div><p className="eyebrow">What we do</p><h2 id="brand-stories-title">Three ways to move the brand.</h2></div>
+        <h2 id="brand-stories-title">What we do.</h2>
       </div>
       <div className="brand-story-grid">
         {brandServices.map((service, index) => (
@@ -288,9 +281,8 @@ function BrandStoryGrid({ onEnquire }: { onEnquire: () => void }) {
             <img src={service.image} alt={service.imageAlt} width="1600" height="900" loading="lazy" decoding="async" />
             <span className="brand-story-card__shade" aria-hidden="true" />
             <div className="brand-story-card__content">
-              <p>{service.kicker}</p>
               <h3>{service.title}</h3>
-              <button type="button" onClick={onEnquire}>Request this service <ArrowRight size={17} /></button>
+              <button type="button" onClick={onEnquire}>Request service <ArrowRight size={17} /></button>
             </div>
           </article>
         ))}
@@ -319,14 +311,14 @@ function CoursePreview() {
   return (
     <section className="course-preview section-shell" aria-labelledby="course-preview-title">
       <div className="section-heading section-heading--row">
-        <div><p className="eyebrow">Dambam Learn</p><h2 id="course-preview-title">Learn by making something real.</h2></div>
-        <Link className="inline-link" to="/learn">Explore all courses <ArrowRight size={18} /></Link>
+        <h2 id="course-preview-title">Dambam Learn.</h2>
+        <Link className="inline-link" to="/learn">All courses <ArrowRight size={18} /></Link>
       </div>
       <div className="course-preview__rail">
-        {courses.map((course, index) => (
+        {courses.map((course) => (
           <Link className="course-preview-card" to="/learn" key={course.title}>
-            <div className="course-preview-card__image"><img src={course.image} alt={course.imageAlt} width="1600" height="1000" loading="lazy" decoding="async" style={{ objectPosition: course.objectPosition }} /><span>0{index + 1}</span></div>
-            <div><small>{course.category}</small><h3>{course.title}</h3><p>{course.status} · {course.lessons} lessons</p></div>
+            <div className="course-preview-card__image"><img src={course.image} alt={course.imageAlt} width="1600" height="1000" loading="lazy" decoding="async" style={{ objectPosition: course.objectPosition }} /></div>
+            <div><h3>{course.title}</h3><p>{course.status} · {course.lessons} lessons</p></div>
           </Link>
         ))}
       </div>
@@ -353,16 +345,16 @@ function OwnedBrandFeature() {
 
 function StudioProofStrip({ onEnquire }: { onEnquire: () => void }) {
   return (
-    <section className="studio-proof-strip section-shell" aria-label="Studio proof and owned brands">
+    <section className="studio-proof-strip section-shell" aria-label="Clients and owned brands">
       <article>
-        <span>Selected client</span>
+        <span>Client</span>
         <strong>Footprint</strong>
         <button type="button" onClick={onEnquire}>Work with us <ArrowRight size={16} /></button>
       </article>
       <Link to="/next">
-        <span>Our technology company</span>
+        <span>Technology company</span>
         <strong>Dambam Next</strong>
-        <small>Software · websites · automation <ArrowRight size={16} /></small>
+        <small>Software &amp; automation <ArrowRight size={16} /></small>
       </Link>
     </section>
   );
@@ -372,8 +364,7 @@ function StackedPillars() {
   return (
     <section className="pillars-section section-shell" aria-labelledby="pillars-title">
       <div className="section-heading">
-        <p className="eyebrow">One studio / Three ways in</p>
-        <h2 id="pillars-title">Start where you need us.</h2>
+        <h2 id="pillars-title">Three ways in.</h2>
       </div>
       <div className="pillar-stack">
         {primaryPillars.map((pillar, index) => (
@@ -395,7 +386,7 @@ function StackedPillars() {
             />
             <span className="pillar-card__scrim" aria-hidden="true" />
             <div className="pillar-card__content">
-              <div className="pillar-card__top"><span>{pillar.eyebrow}</span><span>{pillar.index}</span></div>
+              <div className="pillar-card__top"><span>{pillar.eyebrow}</span></div>
               <div className="pillar-card__main">
                 <h3>{pillar.title}</h3>
                 <p>{pillar.cardDescription}</p>
@@ -415,21 +406,21 @@ function SelectedWork() {
   return (
     <section className="work-section section-shell" aria-labelledby="work-title">
       <div className="section-heading section-heading--row">
-        <div><p className="eyebrow">Selected work</p><h2 id="work-title">Made with direction.</h2></div>
-        <Link className="inline-link" to="/portfolio">View portfolio <ArrowRight size={18} /></Link>
+        <h2 id="work-title">Selected work.</h2>
+        <Link className="inline-link" to="/portfolio">All work <ArrowRight size={18} /></Link>
       </div>
       <div className="work-grid">
         <Link to="/portfolio" className="work-card work-card--large">
           <img src="/assets/samples/social-marketing.jpg" alt="African creative team reviewing a social campaign" width="1600" height="900" loading="lazy" decoding="async" />
-          <div><span>Client work / Brand direction</span><h3>Footprint</h3></div>
+          <div><span>Brand</span><h3>Footprint</h3></div>
         </Link>
         <Link to="/portfolio" className="work-card work-card--identity">
           <img src="/assets/dambam-logo-dark.jpg" alt="Dambam Studios Hausa identity" loading="lazy" />
-          <div><span>Identity / Culture</span><h3>Dambam Studios</h3></div>
+          <div><span>Identity</span><h3>Dambam Studios</h3></div>
         </Link>
         <Link to="/media" className="work-card work-card--film">
           <img src="/assets/samples/media-production.jpg" alt="African director working on a commercial production" width="1600" height="900" loading="lazy" decoding="async" />
-          <div><span>Media / Production</span><h3>Stories in motion</h3></div>
+          <div><span>Media</span><h3>Stories in motion</h3></div>
         </Link>
       </div>
     </section>
@@ -440,12 +431,11 @@ function DivisionHero({ pillar, onEnquire, children }: { pillar: Pillar; onEnqui
   return (
     <section className={`division-hero division-hero--${pillar.key}`}>
       <div className="section-shell division-hero__inner">
-        <Link to="/" className="back-link"><ArrowLeft size={17} /> Dambam Studios</Link>
-        <p className="eyebrow">{pillar.eyebrow}</p>
+        <Link to="/" className="back-link"><ArrowLeft size={17} /> Home</Link>
         <h1>{pillar.title}</h1>
         <div className="division-hero__footer">
           <p>{pillar.description}</p>
-          {onEnquire && <button className="pill-button pill-button--light" onClick={onEnquire}>Enquire now <ArrowRight size={18} /></button>}
+          {onEnquire && <button className="pill-button pill-button--light" onClick={onEnquire}>Start a project <ArrowRight size={18} /></button>}
         </div>
         {children}
       </div>
@@ -469,12 +459,10 @@ function MediaPage({ onOpen, onEnquire }: { onOpen: (item: MediaItem) => void; o
   const visibleItems = filter === "All" ? allItems : allItems.filter((item) => item.tag === filter);
   return (
     <>
-      <DivisionHero pillar={pillar} onEnquire={onEnquire}>
-        <div className="media-reel"><CirclePlay size={32} /><span>Showreel</span></div>
-      </DivisionHero>
+      <DivisionHero pillar={pillar} onEnquire={onEnquire} />
       <section className="library-section section-shell">
         <div className="section-heading section-heading--row">
-          <div><p className="eyebrow">Film library</p><h2>Made to be watched.</h2></div>
+          <h2>Film library.</h2>
           <div className="filter-tabs" aria-label="Filter media">
             {tags.map((tag) => <button key={tag} className={filter === tag ? "is-active" : ""} onClick={() => setFilter(tag)}>{tag}</button>)}
           </div>
@@ -484,8 +472,8 @@ function MediaPage({ onOpen, onEnquire }: { onOpen: (item: MediaItem) => void; o
             const poster = youtubePoster(item.url) ?? item.image;
             return (
               <button className={`media-tile media-tile--${item.tone}`} onClick={() => onOpen(item)} key={`${item.title}-${item.url ?? index}`}>
-                <div className="media-tile__visual">{poster && <img src={poster} alt={`${item.title} sample`} loading="lazy" decoding="async" />}<span>{String(index + 1).padStart(2, "0")}</span><CirclePlay /></div>
-                <div><span>{item.tag} / {item.type}</span><h3>{item.title}</h3></div>
+                <div className="media-tile__visual">{poster && <img src={poster} alt={`${item.title} sample`} loading="lazy" decoding="async" />}<CirclePlay /></div>
+                <div><span>{item.tag}</span><h3>{item.title}</h3></div>
               </button>
             );
           })}
@@ -500,17 +488,13 @@ function BrandLeadHero({ onEnquire }: { onEnquire: () => void }) {
     <section className="brand-lead-hero">
       <div className="brand-lead-hero__inner section-shell">
         <div className="brand-lead-hero__copy">
-          <Link to="/" className="back-link"><ArrowLeft size={17} /> Dambam Studios</Link>
-          <p className="eyebrow">Brand &amp; marketing</p>
+          <Link to="/" className="back-link"><ArrowLeft size={17} /> Home</Link>
           <h1>Make your brand clear.</h1>
-          <p>Identity, PR and social campaigns that move in one direction.</p>
-          <div className="brand-lead-hero__chips"><span>Visual identity</span><span>Brand PR</span><span>Social marketing</span></div>
-          <span className="client-proof-chip">Worked with Footprint</span>
-          <button className="pill-button pill-button--pink" onClick={onEnquire}>Request a custom rate <ArrowRight size={18} /></button>
+          <p>Identity, PR, and social campaigns moving in one direction.</p>
+          <button className="pill-button pill-button--pink" onClick={onEnquire}>Request a rate <ArrowRight size={18} /></button>
         </div>
         <div className="brand-lead-hero__visual">
           <img src="/assets/samples/brand-strategy.jpg" alt="African brand strategist shaping a visual identity in a creative studio" width="1600" height="900" fetchPriority="high" />
-          <span>Direction before decoration.</span>
         </div>
       </div>
     </section>
@@ -529,7 +513,7 @@ function BrandPage({ onEnquire }: { onEnquire: () => void }) {
 
 function RateCardSection({ onEnquire }: { onEnquire: () => void }) {
   const [downloads] = useState<LocalDownload[]>(readLocalDownloads);
-  return <section className="rate-card-section section-shell"><div><p className="eyebrow">Rates &amp; custom briefs</p><h2>Tell us what you need.</h2><p>Answer a few focused questions and we will shape the right scope.</p><button className="pill-button pill-button--pink" onClick={onEnquire}>Start my brief <ArrowRight size={18} /></button></div><div className="rate-card-list">{downloads.length ? downloads.map((item) => <a href={item.url} target="_blank" rel="noreferrer" download key={item.id}><span><small>{item.service}</small><strong>{item.title}</strong></span><Download /></a>) : <div className="rate-card-empty"><FileText /><strong>Custom rate card</strong><p>Identity, PR, social or production — request only what fits.</p><button type="button" className="inline-link inline-link--light" onClick={onEnquire}>Open brief <ArrowRight size={17} /></button></div>}</div></section>;
+  return <section className="rate-card-section section-shell"><div><h2>Custom rates.</h2><p>Share your scope and we will send a tailored estimate.</p><button className="pill-button pill-button--pink" onClick={onEnquire}>Start brief <ArrowRight size={18} /></button></div><div className="rate-card-list">{downloads.length ? downloads.map((item) => <a href={item.url} target="_blank" rel="noreferrer" download key={item.id}><span><small>{item.service}</small><strong>{item.title}</strong></span><Download /></a>) : <div className="rate-card-empty"><FileText /><strong>Rate card</strong><p>Identity, PR, social, or production.</p><button type="button" className="inline-link inline-link--light" onClick={onEnquire}>Open brief <ArrowRight size={17} /></button></div>}</div></section>;
 }
 
 function LearnPage({ onAddToCart, onLogin, onCart, cartCount, learner }: { onAddToCart: (course: Course) => void; onLogin: () => void; onCart: () => void; cartCount: number; learner: LearnSession | null }) {
@@ -538,7 +522,6 @@ function LearnPage({ onAddToCart, onLogin, onCart, cartCount, learner }: { onAdd
     <>
       <section className="learn-hero section-shell">
         <div>
-          <p className="eyebrow">Dambam Learn</p>
           <h1>Learn it.<br />Make it.</h1>
           <p>Practical courses for creators and founders.</p>
         </div>
@@ -548,15 +531,14 @@ function LearnPage({ onAddToCart, onLogin, onCart, cartCount, learner }: { onAdd
         </div>
       </section>
       <section className="courses-section section-shell">
-        <div className="section-heading section-heading--row"><div><p className="eyebrow">Courses</p><h2>Choose what to learn next.</h2></div></div>
         <div className="course-grid">
-          {availableCourses.map((course, index) => (
+          {availableCourses.map((course) => (
             <article className={`course-card course-card--${course.accent}`} key={course.id}>
               <div className="course-card__visual">
                 <img src={course.image} alt={course.imageAlt} width="1600" height="1000" loading="lazy" decoding="async" style={{ objectPosition: course.objectPosition }} />
-                <div className="course-card__top"><span>{course.status}</span><span>0{index + 1}</span></div>
+                <div className="course-card__top"><span>{course.status}</span></div>
               </div>
-              <div className="course-card__body"><p>{course.category}</p><h3>{course.title}</h3><div className="course-meta"><span>{course.lessons} lessons</span><strong>{course.price}</strong></div><button disabled={course.status === "Coming soon"} onClick={() => onAddToCart(course)}>{course.status === "Open" ? "Add to cart" : course.status === "Pre-register" ? "Reserve a seat" : "Coming soon"}{course.status !== "Coming soon" && <ShoppingBag size={18} />}</button></div>
+              <div className="course-card__body"><p>{course.category}</p><h3>{course.title}</h3><div className="course-meta"><span>{course.lessons} lessons</span><strong>{course.price}</strong></div><button disabled={course.status === "Coming soon"} onClick={() => onAddToCart(course)}>{course.status === "Open" ? "Add to cart" : course.status === "Pre-register" ? "Reserve seat" : "Coming soon"}{course.status !== "Coming soon" && <ShoppingBag size={18} />}</button></div>
             </article>
           ))}
         </div>
@@ -568,20 +550,18 @@ function LearnPage({ onAddToCart, onLogin, onCart, cartCount, learner }: { onAdd
 function AiPage({ onEnquire }: { onEnquire: () => void }) {
   const pillar = pillars[3];
   const offers = [
-    { icon: <Film />, title: "AI media", text: "Concept-led AI films, campaign visuals and experiments with a human creative director in the loop." },
-    { icon: <Bot />, title: "AI assistants", text: "Customer support and internal assistants trained around your brand, offers and approved knowledge." },
-    { icon: <Zap />, title: "Creative workflows", text: "Practical automations for research, content operations, enquiries, approvals and repeated team tasks." },
+    { icon: <Film />, title: "AI media", text: "Concept-led AI films and visuals with human creative direction." },
+    { icon: <Bot />, title: "Assistants", text: "Support and internal assistants trained on your brand knowledge." },
+    { icon: <Zap />, title: "Workflows", text: "Repeatable automations for research, content, and operations." },
   ];
   return (
     <>
-      <DivisionHero pillar={pillar} onEnquire={onEnquire}>
-        <div className="ai-orbit" aria-hidden="true"><span>IDEA</span><span>HUMAN</span><span>SYSTEM</span><Bot /></div>
-      </DivisionHero>
+      <DivisionHero pillar={pillar} onEnquire={onEnquire} />
       <section className="ai-offers section-shell">
-        {offers.map((offer, index) => <article key={offer.title}><span className="offer-icon">{offer.icon}</span><small>0{index + 1}</small><h2>{offer.title}</h2><p>{offer.text}</p><button onClick={onEnquire}>Discuss this <ArrowRight size={17} /></button></article>)}
+        {offers.map((offer) => <article key={offer.title}><span className="offer-icon">{offer.icon}</span><h2>{offer.title}</h2><p>{offer.text}</p><button onClick={onEnquire}>Discuss <ArrowRight size={17} /></button></article>)}
       </section>
-      <section className="principle-band section-shell"><p>AI should remove repetition, reveal possibilities and protect your attention.</p><strong>It should not make your brand sound like everybody else.</strong></section>
-      <ClosingCta onEnquire={onEnquire} title="What should your business stop doing manually?" />
+      <section className="principle-band section-shell"><p>AI should remove repetition.</p><strong>Not your voice.</strong></section>
+      <ClosingCta onEnquire={onEnquire} title="Ready to automate?" />
     </>
   );
 }
@@ -591,16 +571,15 @@ function NextPage({ onEnquire }: { onEnquire: () => void }) {
     <>
       <section className="next-page-hero">
         <div className="section-shell">
-          <Link to="/" className="back-link back-link--light"><ArrowLeft size={17} /> Dambam Studios</Link>
-          <p className="eyebrow eyebrow--light">A Dambam Studios owned brand</p>
+          <Link to="/" className="back-link back-link--light"><ArrowLeft size={17} /> Home</Link>
           <h1>DAMBAM<br /><span>NEXT</span></h1>
-          <div className="next-page-hero__footer"><p>AI-driven solutions, connected digital infrastructure and scalable tools — combining creativity and precision so businesses can operate smarter and grow faster.</p><button className="pill-button pill-button--light" onClick={onEnquire}>Build with Dambam Next <ArrowRight size={18} /></button></div>
+          <div className="next-page-hero__footer"><p>Software, websites, AI tools, and business automations.</p><button className="pill-button pill-button--light" onClick={onEnquire}>Build with us <ArrowRight size={18} /></button></div>
         </div>
       </section>
       <section className="next-services section-shell">
-        {["AI-driven solutions", "Digital infrastructure", "Software & websites", "Plugins & integrations", "Intelligent automations"].map((item, index) => <div key={item}><span>0{index + 1}</span><h2>{item}</h2><ArrowRight /></div>)}
+        {["AI-driven solutions", "Digital infrastructure", "Software & websites", "Plugins & integrations", "Intelligent automations"].map((item) => <div key={item}><h2>{item}</h2><ArrowRight /></div>)}
       </section>
-      <section className="next-case section-shell"><div><img src="/portfolio/dambam-next-cover.png" alt="Dambam Next presentation cover" /></div><div><p className="eyebrow">Built for innovation & scale</p><h2>See where Dambam Next is going.</h2><p>The current company presentation is available in the portfolio library as the first featured document.</p><Link className="pill-button pill-button--dark" to="/portfolio">Open presentation <ArrowRight size={18} /></Link></div></section>
+      <section className="next-case section-shell"><div><img src="/portfolio/dambam-next-cover.png" alt="Dambam Next presentation cover" /></div><div><h2>Company deck.</h2><p>Read the full Dambam Next presentation in the work archive.</p><Link className="pill-button pill-button--dark" to="/portfolio">Open deck <ArrowRight size={18} /></Link></div></section>
     </>
   );
 }
@@ -610,19 +589,19 @@ function PortfolioPage({ onOpen }: { onOpen: (item: MediaItem) => void }) {
   const [uploadedItems] = useState<LocalMedia[]>(readLocalMedia);
   return (
     <>
-      <section className="portfolio-hero section-shell"><p className="eyebrow">Dambam archive / Work, thinking, direction</p><h1>Things we have<br />made mean more.</h1><p>A growing library for brand presentations, visual systems, films, photography and project stories.</p></section>
+      <section className="portfolio-hero section-shell"><h1>Selected work.</h1><p>Presentations, brand systems, and films.</p></section>
       <section className="portfolio-grid section-shell">
         <article className="portfolio-item portfolio-item--pdf">
-          <button className="portfolio-cover" onClick={() => setOpenPdf(true)} aria-label="Open Dambam Next presentation"><img src="/portfolio/dambam-next-cover.png" alt="Dambam Next presentation cover" /><span><FileText /> PDF / Presentation</span></button>
-          <div><p>Dambam Next</p><h2>Company presentation</h2><button className="inline-link" onClick={() => setOpenPdf(true)}>Read in browser <ArrowRight size={18} /></button></div>
+          <button className="portfolio-cover" onClick={() => setOpenPdf(true)} aria-label="Open Dambam Next presentation"><img src="/portfolio/dambam-next-cover.png" alt="Dambam Next presentation cover" /><span><FileText /> PDF</span></button>
+          <div><p>Dambam Next</p><h2>Company presentation</h2><button className="inline-link" onClick={() => setOpenPdf(true)}>Read deck <ArrowRight size={18} /></button></div>
         </article>
-        <article className="portfolio-item"><div className="portfolio-cover portfolio-cover--identity"><img src="/assets/dambam-logo-dark.jpg" alt="Dambam Studios bilingual visual identity" /></div><div><p>Dambam Studios</p><h2>Bilingual identity system</h2><span className="muted-label">Brand system / Hausa + English</span></div></article>
+        <article className="portfolio-item"><div className="portfolio-cover portfolio-cover--identity"><img src="/assets/dambam-logo-dark.jpg" alt="Dambam Studios bilingual visual identity" /></div><div><p>Dambam Studios</p><h2>Bilingual identity</h2><span className="muted-label">Hausa + English</span></div></article>
         {uploadedItems.map((item, index) => {
           const poster = item.kind === "Image" ? item.url : youtubePoster(item.url);
           const mediaItem: MediaItem = { title: item.title, type: item.kind, tag: "Uploaded", tone: (["ink", "pink", "cream", "red"] as const)[index % 4], url: item.url, managed: true };
-          return <article className="portfolio-item" key={item.id}><button className="portfolio-cover portfolio-cover--managed" onClick={() => onOpen(mediaItem)} aria-label={`Open ${item.title}`}>{poster ? <img src={poster} alt="" loading="lazy" /> : <div className="managed-cover-mark">{item.kind === "PDF" ? <FileText /> : <Film />}</div>}<span><CirclePlay /> {item.kind} / Uploaded</span></button><div><p>Studio Admin</p><h2>{item.title}</h2><button className="inline-link" onClick={() => onOpen(mediaItem)}>Open project <ArrowRight size={18} /></button></div></article>;
+          return <article className="portfolio-item" key={item.id}><button className="portfolio-cover portfolio-cover--managed" onClick={() => onOpen(mediaItem)} aria-label={`Open ${item.title}`}>{poster ? <img src={poster} alt="" loading="lazy" /> : <div className="managed-cover-mark">{item.kind === "PDF" ? <FileText /> : <Film />}</div>}<span><CirclePlay /> {item.kind}</span></button><div><p>Studio Archive</p><h2>{item.title}</h2><button className="inline-link" onClick={() => onOpen(mediaItem)}>Open <ArrowRight size={18} /></button></div></article>;
         })}
-        <article className="portfolio-upload-prompt"><Upload size={28} /><h2>Your next case study lives here.</h2><p>Use Studio Admin to add images, PDFs, YouTube films and Instagram links to this library.</p><Link to="/admin" className="pill-button pill-button--outline">Open Studio Admin</Link></article>
+        <article className="portfolio-upload-prompt"><Upload size={28} /><h2>Add to the archive.</h2><p>Publish films, images, or PDFs via Studio Admin.</p><Link to="/admin" className="pill-button pill-button--outline">Studio Admin</Link></article>
       </section>
       {openPdf && <PdfViewer onClose={() => setOpenPdf(false)} />}
     </>
@@ -631,13 +610,13 @@ function PortfolioPage({ onOpen }: { onOpen: (item: MediaItem) => void }) {
 
 function ProcessSection({ steps }: { steps: string[] }) {
   return (
-    <section className="process-section section-shell"><p className="eyebrow">How we work</p><div className="process-grid">{steps.map((step, index) => <article key={step}><span>0{index + 1}</span><h3>{step}</h3></article>)}</div></section>
+    <section className="process-section section-shell"><div className="process-grid">{steps.map((step, index) => <article key={step}><span>0{index + 1}</span><h3>{step}</h3></article>)}</div></section>
   );
 }
 
-function ClosingCta({ onEnquire, title = "Let’s give your next idea direction." }: { onEnquire: () => void; title?: string }) {
+function ClosingCta({ onEnquire, title = "Start your next project." }: { onEnquire: () => void; title?: string }) {
   return (
-    <section className="closing-cta section-shell"><div><p className="eyebrow eyebrow--light">Ready when you are</p><h2>{title}</h2></div><button className="giant-arrow" onClick={onEnquire} aria-label="Start a project"><ArrowRight /></button></section>
+    <section className="closing-cta section-shell"><div><h2>{title}</h2></div><button className="giant-arrow" onClick={onEnquire} aria-label="Start a project"><ArrowRight /></button></section>
   );
 }
 
@@ -1038,7 +1017,7 @@ function PdfViewer({ onClose }: { onClose: () => void }) {
 }
 
 function SiteFooter({ onEnquire }: { onEnquire: () => void }) {
-  return <footer className="site-footer"><div className="section-shell"><div className="footer-simple"><BrandLockup inverse /><nav aria-label="Footer navigation"><Link to="/media">Media</Link><Link to="/brand">Brand</Link><Link to="/learn">Learn</Link><Link to="/portfolio">Work</Link></nav><button className="footer-cta" onClick={onEnquire}>Start a project <ArrowRight /></button></div><div className="footer-simple__bottom"><span>© {new Date().getFullYear()} Dambam Studios</span><Link to="/next">Dambam Next — our technology company</Link><Link to="/admin/login">Admin login</Link></div></div></footer>;
+  return <footer className="site-footer"><div className="section-shell"><div className="footer-simple"><BrandLockup inverse /><nav aria-label="Footer navigation"><Link to="/media">Media</Link><Link to="/brand">Brand</Link><Link to="/learn">Learn</Link><Link to="/portfolio">Work</Link></nav><button className="footer-cta" onClick={onEnquire}>Start a project <ArrowRight /></button></div><div className="footer-simple__bottom"><span>© {new Date().getFullYear()} Dambam Studios</span><Link to="/next">Dambam Next</Link><Link to="/admin/login">Admin</Link></div></div></footer>;
 }
 
 export default App;
