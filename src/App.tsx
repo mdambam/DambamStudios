@@ -3,7 +3,6 @@ import {
   ArrowLeft,
   ArrowRight,
   ArrowUpRight,
-  BarChart3,
   BookOpen,
   Bot,
   Check,
@@ -13,6 +12,7 @@ import {
   FileText,
   Film,
   Image,
+  Layers,
   LayoutDashboard,
   LockKeyhole,
   LogOut,
@@ -23,12 +23,14 @@ import {
   Plus,
   Search,
   ShoppingBag,
+  Sparkles,
   Tag,
   Trash2,
   Upload,
   UserPlus,
   UserRound,
   Users,
+  Workflow,
   X,
   Zap,
 } from "lucide-react";
@@ -55,7 +57,6 @@ import {
   type DiscountCode,
   type MediaItem,
   type OrderRecord,
-  type Pillar,
   type StudentUser,
 } from "./data";
 import {
@@ -86,6 +87,7 @@ type LocalServiceBrief = {
   goals?: string;
 };
 type LearnSession = { name: string; email: string };
+type AuraTheme = "home" | "media" | "brand" | "learn" | "work" | "next" | "ai";
 
 const cx = (...classes: Array<string | false | null | undefined>) =>
   classes.filter(Boolean).join(" ");
@@ -317,7 +319,10 @@ function App() {
           />
           <Route path="/ai" element={<AiPage onEnquire={() => setBriefOpen(true)} />} />
           <Route path="/next" element={<NextPage onEnquire={() => setBriefOpen(true)} />} />
-          <Route path="/portfolio" element={<PortfolioPage onOpen={openMedia} />} />
+          <Route
+            path="/portfolio"
+            element={<PortfolioPage onOpen={openMedia} onEnquire={() => setBriefOpen(true)} />}
+          />
           <Route
             path="/account"
             element={
@@ -397,6 +402,10 @@ function App() {
   );
 }
 
+/* =========================================================================
+   SHARED BRAND LOCKUP, HEADER & UNIFIED AURA HERO
+   ========================================================================= */
+
 function SkipLink() {
   return (
     <a className="skip-link" href="#main-content">
@@ -412,11 +421,16 @@ function BrandLockup({ inverse = false }: { inverse?: boolean }) {
       className={cx("brand-lockup", inverse && "brand-lockup--inverse")}
       aria-label="Dambam Studios home"
     >
-      <span className="brand-glyph">D/B</span>
-      <span className="brand-name">
-        DAMBAM
-        <br />
-        STUDIOS
+      <img
+        src="/assets/dambam-mark.png"
+        alt=""
+        className="brand-mark-img"
+        width="34"
+        height="56"
+      />
+      <span className="brand-wordmark">
+        <strong>Dambam</strong>
+        <small>Studios</small>
       </span>
     </Link>
   );
@@ -456,6 +470,7 @@ function SiteHeader({
         <NavLink to="/brand">Brand</NavLink>
         <NavLink to="/learn">Learn</NavLink>
         <NavLink to="/portfolio">Work</NavLink>
+        <NavLink to="/ai">AI</NavLink>
         <NavLink to="/next">Next</NavLink>
       </nav>
       <div className="header-actions">
@@ -489,6 +504,7 @@ function SiteHeader({
         <Link to="/brand">Brand &amp; Marketing</Link>
         <Link to="/learn">Learn</Link>
         <Link to="/portfolio">Work</Link>
+        <Link to="/ai">Dambam AI</Link>
         <Link to="/next">Dambam Next</Link>
         <div className="mobile-menu-actions">
           <button
@@ -521,8 +537,45 @@ function SiteHeader({
   );
 }
 
+function PageAuraHero({
+  theme,
+  title,
+  subtitle,
+  stats,
+  actions,
+  extra,
+}: {
+  theme: AuraTheme;
+  title: string;
+  subtitle: string;
+  stats?: ReadonlyArray<{ value: string; label: string }>;
+  actions?: ReactNode;
+  extra?: ReactNode;
+}) {
+  return (
+    <section className={`soul-hero soul-hero--${theme}`} data-enter>
+      <div className="section-shell soul-hero__inner">
+        <h1 className="soul-hero__title">{title}</h1>
+        <p className="soul-hero__subtitle">{subtitle}</p>
+        {extra}
+        {actions && <div className="soul-hero__actions">{actions}</div>}
+        {stats && stats.length > 0 && (
+          <div className="soul-hero__stats">
+            {stats.map((item) => (
+              <div className="soul-stat-card" key={item.label}>
+                <strong>{item.value}</strong>
+                <span>{item.label}</span>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
 /* =========================================================================
-   HOMEPAGE — Reference Soul-inspired layout with Dambam Studios Palette
+   TAB 1: HOME (/)
    ========================================================================= */
 
 function HomePage({
@@ -534,41 +587,19 @@ function HomePage({
 }) {
   return (
     <>
-      {/* 1. Luminous Dambam Aura Hero */}
-      <section className="soul-hero">
-        <div className="section-shell soul-hero__inner">
-          <h1 className="soul-hero__title">Create. Shape. Scale.</h1>
-          <p className="soul-hero__subtitle">
-            We help brands, creators, and teams tell sharper stories — combining media production,
-            brand strategy, and practical courses.
-          </p>
-          <div className="soul-hero__stats" aria-label="Dambam ecosystem highlights">
-            <div className="soul-stat-card">
-              <strong>05</strong>
-              <span>connected practices</span>
-            </div>
-            <div className="soul-stat-card">
-              <strong>HA · EN</strong>
-              <span>bilingual storytelling</span>
-            </div>
-            <div className="soul-stat-card">
-              <strong>{String(courseCount).padStart(2, "0")}</strong>
-              <span>practical courses</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 2. Who we are — Left intro + Right vertical brand marquee */}
+      <PageAuraHero
+        theme="home"
+        title="Create. Shape. Scale."
+        subtitle="We help brands, creators, and teams tell sharper stories through commercial media, brand direction, and practical courses."
+        stats={[
+          { value: "5", label: "connected practices" },
+          { value: "HA / EN", label: "bilingual storytelling" },
+          { value: String(courseCount).padStart(2, "0"), label: "practical courses" },
+        ]}
+      />
       <WhoWeAreSection />
-
-      {/* 3. Sticky Retracting Division Cards (Text Left + Photo Right) */}
       <StackedDivisionCards />
-
-      {/* 4. Join the team / Meet the studio behind the stories */}
       <TeamCutoutSection onEnquire={onEnquire} />
-
-      {/* 5. Ecosystem & Partner Proof Badges */}
       <ProofCirclesSection />
     </>
   );
@@ -583,7 +614,7 @@ function WhoWeAreSection() {
         <p>
           Dambam Studios is a multidisciplinary creative group driving clarity and momentum for
           brands, creators, and ambitious teams. Our ecosystem spans media production, brand
-          direction, creator education, and scalable software through Dambam Next.
+          direction, creator education, and software through Dambam Next.
         </p>
         <Link className="outline-pill" to="/portfolio">
           Explore our work <ArrowUpRight size={17} />
@@ -630,7 +661,6 @@ function StackedDivisionCards() {
                 alt={pillar.imageAlt}
                 width="1200"
                 height="800"
-                loading="lazy"
                 decoding="async"
                 style={{ objectPosition: pillar.objectPosition }}
               />
@@ -692,38 +722,8 @@ function ProofCirclesSection() {
 }
 
 /* =========================================================================
-   SUBPAGES
+   TAB 2: MEDIA (/media)
    ========================================================================= */
-
-function DivisionHero({
-  pillar,
-  onEnquire,
-  children,
-}: {
-  pillar: Pillar;
-  onEnquire?: () => void;
-  children?: ReactNode;
-}) {
-  return (
-    <section className={`division-hero division-hero--${pillar.key}`}>
-      <div className="section-shell division-hero__inner">
-        <Link to="/" className="back-link">
-          <ArrowLeft size={17} /> Home
-        </Link>
-        <h1>{pillar.title}</h1>
-        <div className="division-hero__footer">
-          <p>{pillar.description}</p>
-          {onEnquire && (
-            <button className="pill-button pill-button--light" onClick={onEnquire}>
-              Start a project <ArrowRight size={18} />
-            </button>
-          )}
-        </div>
-        {children}
-      </div>
-    </section>
-  );
-}
 
 function MediaPage({
   onOpen,
@@ -732,7 +732,6 @@ function MediaPage({
   onOpen: (item: MediaItem) => void;
   onEnquire: () => void;
 }) {
-  const pillar = pillars[0];
   const [filter, setFilter] = useState("All");
   const [uploadedItems] = useState<MediaItem[]>(() =>
     readLocalMedia().map((item, index) => ({
@@ -755,16 +754,60 @@ function MediaPage({
   ];
   const visibleItems =
     filter === "All" ? allItems : allItems.filter((item) => item.tag === filter);
+
+  const stages = [
+    {
+      title: "Concept & creative direction",
+      text: "Treatments, storyboards, and bilingual scripts built to hook attention in the first three seconds.",
+      surface: "violet" as const,
+      image: "/assets/samples/media-production.jpg",
+    },
+    {
+      title: "Production & cinema shoot",
+      text: "Commercial sets, creator studios, and lean field crews engineered for crisp lighting and pacing.",
+      surface: "pink" as const,
+      image: "/assets/samples/course-social-video.jpg",
+    },
+    {
+      title: "Edit, AI craft & rollout",
+      text: "Cutdowns, color grading, motion graphics, and platform-native delivery across YouTube, Reels, and TV.",
+      surface: "teal" as const,
+      image: "/assets/samples/ai-creative-lab.jpg",
+    },
+  ];
+
   return (
     <>
-      <DivisionHero pillar={pillar} onEnquire={onEnquire} />
-      <section className="library-section section-shell">
-        <div className="section-heading section-heading--row">
+      <PageAuraHero
+        theme="media"
+        title="Stories with movement."
+        subtitle="Commercial films, social-first campaigns, and AI-assisted production directed from concept to final cut."
+        actions={
+          <>
+            <button className="pill-button pill-button--dark" onClick={onEnquire}>
+              Book a production <ArrowUpRight size={17} />
+            </button>
+            <Link className="outline-pill" to="/portfolio">
+              View archive
+            </Link>
+          </>
+        }
+        stats={[
+          { value: "4K", label: "cinema & social delivery" },
+          { value: "Full-stack", label: "script to final grade" },
+          { value: "HA / EN", label: "bilingual production" },
+        ]}
+      />
+
+      <section className="page-band section-shell">
+        <div className="section-head-row">
           <h2>Film library</h2>
-          <div className="filter-tabs" aria-label="Filter media">
+          <div className="filter-tabs" role="tablist" aria-label="Filter media">
             {tags.map((tag) => (
               <button
                 key={tag}
+                role="tab"
+                aria-selected={filter === tag}
                 className={filter === tag ? "is-active" : ""}
                 onClick={() => setFilter(tag)}
               >
@@ -773,22 +816,29 @@ function MediaPage({
             ))}
           </div>
         </div>
-        <div className="media-grid">
+
+        <div className="showcase-grid">
           {visibleItems.map((item, index) => {
             const poster = youtubePoster(item.url) ?? item.image;
             return (
               <button
-                className={`media-tile media-tile--${item.tone}`}
+                className="showcase-tile"
                 onClick={() => onOpen(item)}
                 key={`${item.title}-${item.url ?? index}`}
               >
-                <div className="media-tile__visual">
-                  {poster && (
-                    <img src={poster} alt={`${item.title} sample`} loading="lazy" decoding="async" />
+                <div className="showcase-tile__frame">
+                  {poster ? (
+                    <img src={poster} alt={item.title} loading="lazy" decoding="async" />
+                  ) : (
+                    <div className="showcase-tile__fallback">
+                      <Film size={36} />
+                    </div>
                   )}
-                  <CirclePlay />
+                  <span className="showcase-tile__play" aria-hidden="true">
+                    <CirclePlay size={26} />
+                  </span>
                 </div>
-                <div>
+                <div className="showcase-tile__meta">
                   <span>{item.tag}</span>
                   <h3>{item.title}</h3>
                 </div>
@@ -797,109 +847,148 @@ function MediaPage({
           })}
         </div>
       </section>
+
+      <section className="soul-stack-section section-shell" aria-label="Production workflow">
+        <div className="section-head-row">
+          <h2>How we produce</h2>
+        </div>
+        <div className="soul-stack">
+          {stages.map((stage, index) => (
+            <article
+              key={stage.title}
+              className={`soul-card soul-card--${stage.surface}`}
+              style={{ "--stack-index": index } as CSSProperties}
+            >
+              <div className="soul-card__copy">
+                <h2>{stage.title}</h2>
+                <p>{stage.text}</p>
+                <button className="soul-card__btn" onClick={onEnquire}>
+                  Start a shoot
+                </button>
+              </div>
+              <div className="soul-card__media">
+                <img src={stage.image} alt={stage.title} loading="lazy" decoding="async" />
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
     </>
   );
 }
 
-function BrandLeadHero({ onEnquire }: { onEnquire: () => void }) {
-  return (
-    <section className="brand-lead-hero">
-      <div className="brand-lead-hero__inner section-shell">
-        <div className="brand-lead-hero__copy">
-          <Link to="/" className="back-link">
-            <ArrowLeft size={17} /> Home
-          </Link>
-          <h1>Make your brand clear.</h1>
-          <p>Identity, PR, and social campaigns moving in one direction.</p>
-          <button className="pill-button pill-button--pink" onClick={onEnquire}>
-            Request a rate <ArrowRight size={18} />
-          </button>
-        </div>
-        <div className="brand-lead-hero__visual">
-          <img
-            src="/assets/samples/brand-strategy.jpg"
-            alt="Brand strategist shaping a visual identity in a creative studio"
-            width="1600"
-            height="900"
-            fetchPriority="high"
-          />
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function BrandStoryGrid({ onEnquire }: { onEnquire: () => void }) {
-  return (
-    <section className="brand-story-section section-shell" aria-labelledby="brand-stories-title">
-      <div className="section-heading section-heading--row">
-        <h2 id="brand-stories-title">What we do</h2>
-      </div>
-      <div className="brand-story-grid brand-story-grid--minimal">
-        {brandServices.map((service) => (
-          <article className="brand-service-item" key={service.title}>
-            <h3>{service.title}</h3>
-            <p>{service.text}</p>
-            <button type="button" onClick={onEnquire}>
-              Request service <ArrowRight size={17} />
-            </button>
-          </article>
-        ))}
-      </div>
-    </section>
-  );
-}
+/* =========================================================================
+   TAB 3: BRAND & MARKETING (/brand)
+   ========================================================================= */
 
 function BrandPage({ onEnquire }: { onEnquire: () => void }) {
+  const [downloads] = useState<LocalDownload[]>(readLocalDownloads);
+  const surfaces = ["pink", "violet", "teal"] as const;
+
   return (
     <>
-      <BrandLeadHero onEnquire={onEnquire} />
-      <BrandStoryGrid onEnquire={onEnquire} />
-      <RateCardSection onEnquire={onEnquire} />
+      <PageAuraHero
+        theme="brand"
+        title="Make your brand clear."
+        subtitle="Identity systems, brand PR, and social campaigns aligned around one unmistakable commercial direction."
+        actions={
+          <button className="pill-button pill-button--dark" onClick={onEnquire}>
+            Request a custom rate <ArrowUpRight size={17} />
+          </button>
+        }
+        stats={[
+          { value: "Identity", label: "logos, type & guidelines" },
+          { value: "Brand PR", label: "narratives & launches" },
+          { value: "Social", label: "content & growth systems" },
+        ]}
+      />
+
+      <section className="soul-stack-section section-shell" aria-label="Brand services">
+        <div className="section-head-row">
+          <h2>What we shape</h2>
+        </div>
+        <div className="soul-stack">
+          {brandServices.map((service, index) => (
+            <article
+              key={service.title}
+              className={`soul-card soul-card--${surfaces[index % surfaces.length]}`}
+              style={{ "--stack-index": index } as CSSProperties}
+            >
+              <div className="soul-card__copy">
+                <h2>{service.title}</h2>
+                <p>{service.text}</p>
+                <button className="soul-card__btn" onClick={onEnquire}>
+                  Request service
+                </button>
+              </div>
+              <div className="soul-card__media">
+                <img
+                  src={service.image}
+                  alt={service.imageAlt}
+                  width="1200"
+                  height="800"
+                  decoding="async"
+                />
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="page-band section-shell">
+        <div className="rate-panel">
+          <div className="rate-panel__copy">
+            <h2>Custom rates &amp; briefs</h2>
+            <p>
+              Tell us your scope—whether a focused strategy session, a full identity overhaul, or
+              a campaign rollout—and we will send a tailored proposal.
+            </p>
+            <button className="pill-button pill-button--pink" onClick={onEnquire}>
+              Start your brief <ArrowUpRight size={17} />
+            </button>
+          </div>
+
+          <div className="rate-panel__list">
+            {downloads.length ? (
+              downloads.map((item) => (
+                <a
+                  className="rate-download-row"
+                  href={item.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  download
+                  key={item.id}
+                >
+                  <div>
+                    <small>{item.service}</small>
+                    <strong>{item.title}</strong>
+                  </div>
+                  <Download size={19} />
+                </a>
+              ))
+            ) : (
+              <div className="rate-panel__card">
+                <FileText size={26} />
+                <h3>Tailored studio rate card</h3>
+                <p>
+                  Scoped to identity, PR, social campaigns, or commercial production so you only
+                  pay for what moves the brand.
+                </p>
+                <button className="outline-pill" onClick={onEnquire}>
+                  Open guided brief <ArrowUpRight size={16} />
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
     </>
   );
 }
 
-function RateCardSection({ onEnquire }: { onEnquire: () => void }) {
-  const [downloads] = useState<LocalDownload[]>(readLocalDownloads);
-  return (
-    <section className="rate-card-section section-shell">
-      <div>
-        <h2>Custom rates</h2>
-        <p>Share your scope and we will send a tailored estimate.</p>
-        <button className="pill-button pill-button--pink" onClick={onEnquire}>
-          Start brief <ArrowRight size={18} />
-        </button>
-      </div>
-      <div className="rate-card-list">
-        {downloads.length ? (
-          downloads.map((item) => (
-            <a href={item.url} target="_blank" rel="noreferrer" download key={item.id}>
-              <span>
-                <small>{item.service}</small>
-                <strong>{item.title}</strong>
-              </span>
-              <Download />
-            </a>
-          ))
-        ) : (
-          <div className="rate-card-empty">
-            <FileText />
-            <strong>Rate card</strong>
-            <p>Identity, PR, social, or production.</p>
-            <button
-              type="button"
-              className="inline-link inline-link--light"
-              onClick={onEnquire}
-            >
-              Open brief <ArrowRight size={17} />
-            </button>
-          </div>
-        )}
-      </div>
-    </section>
-  );
-}
+/* =========================================================================
+   TAB 4: LEARN (/learn)
+   ========================================================================= */
 
 function LearnPage({
   courses,
@@ -918,15 +1007,23 @@ function LearnPage({
   cartCount: number;
   learner: LearnSession | null;
 }) {
+  const [selectedCategory, setSelectedCategory] = useState("All");
+  const categories = ["All", ...Array.from(new Set(courses.map((c) => c.category)))];
+  const filteredCourses =
+    selectedCategory === "All"
+      ? courses
+      : courses.filter((c) => c.category === selectedCategory);
+
   const activeGlobalPromo = discounts.find((d) => d.active && d.courseId === "all");
 
   return (
     <>
-      <section className="learn-hero section-shell">
-        <div>
-          <h1>Learn it. Make it.</h1>
-          <p>Practical courses for creators, founders, and growing teams.</p>
-          {activeGlobalPromo && (
+      <PageAuraHero
+        theme="learn"
+        title="Learn it. Make it."
+        subtitle="Practical, studio-tested courses for creators, founders, and growing teams ready to ship real work."
+        extra={
+          activeGlobalPromo ? (
             <div className="promo-callout">
               <Tag size={15} />
               <span>
@@ -936,21 +1033,48 @@ function LearnPage({
                   : `${formatNgn(activeGlobalPromo.value)} off`}
               </span>
             </div>
-          )}
-        </div>
-        <div className="learn-hero__actions">
-          <button className="pill-button pill-button--dark" onClick={onLogin}>
-            <UserRound size={17} /> {learner ? "My Hub" : "Student login"}
-          </button>
-          <button className="pill-button pill-button--outline" onClick={onCart}>
-            <ShoppingBag size={17} /> Cart {cartCount > 0 && `(${cartCount})`}
-          </button>
-        </div>
-      </section>
+          ) : null
+        }
+        actions={
+          <>
+            <button className="pill-button pill-button--dark" onClick={onLogin}>
+              <UserRound size={17} /> {learner ? "Open Student Hub" : "Student login"}
+            </button>
+            <button className="outline-pill outline-pill--filled" onClick={onCart}>
+              <ShoppingBag size={17} /> Course cart{cartCount > 0 ? ` (${cartCount})` : ""}
+            </button>
+          </>
+        }
+        stats={[
+          { value: String(courses.length).padStart(2, "0"), label: "active courses" },
+          {
+            value: String(courses.reduce((sum, c) => sum + c.lessons, 0)),
+            label: "structured lessons",
+          },
+          { value: "Teams", label: "individual & group seats" },
+        ]}
+      />
 
-      <section className="courses-section section-shell">
+      <section className="page-band section-shell">
+        <div className="section-head-row">
+          <h2>Course catalogue</h2>
+          <div className="filter-tabs" role="tablist" aria-label="Filter courses by category">
+            {categories.map((cat) => (
+              <button
+                key={cat}
+                role="tab"
+                aria-selected={selectedCategory === cat}
+                className={selectedCategory === cat ? "is-active" : ""}
+                onClick={() => setSelectedCategory(cat)}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
+        </div>
+
         <div className="course-grid">
-          {courses.map((course) => {
+          {filteredCourses.map((course) => {
             const hasSale =
               typeof course.salePriceNgn === "number" &&
               course.salePriceNgn >= 0 &&
@@ -960,45 +1084,50 @@ function LearnPage({
               : 0;
 
             return (
-              <article className={`course-card course-card--${course.accent}`} key={course.id}>
+              <article className="course-card" key={course.id}>
                 <div className="course-card__visual">
                   <img
                     src={course.image}
                     alt={course.imageAlt}
-                    width="1600"
-                    height="1000"
+                    width="1200"
+                    height="750"
                     loading="lazy"
                     decoding="async"
                     style={{ objectPosition: course.objectPosition }}
                   />
-                  <div className="course-card__top">
-                    <span>{course.status}</span>
-                    {hasSale && <span className="course-sale-badge">Save {savePercent}%</span>}
+                  <div className="course-card__badges">
+                    <span className="course-pill">{course.status}</span>
+                    {hasSale && (
+                      <span className="course-pill course-pill--sale">Save {savePercent}%</span>
+                    )}
                   </div>
                 </div>
                 <div className="course-card__body">
-                  <p className="course-card__cat">
-                    {course.category} · {course.level}
-                  </p>
+                  <span className="course-card__cat">
+                    {course.category} / {course.level}
+                  </span>
                   <h3>{course.title}</h3>
                   <p className="course-card__desc">{course.description}</p>
-                  <div className="course-meta">
-                    <span>{course.lessons} lessons</span>
+                  <div className="course-card__footer">
+                    <span className="course-lessons">{course.lessons} lessons</span>
                     <div className="course-price-stack">
                       {hasSale && <del>{formatNgn(course.priceNgn)}</del>}
                       <strong>{formatNgn(effectiveCoursePrice(course))}</strong>
                     </div>
                   </div>
                   <button
+                    className="course-action-btn"
                     disabled={course.status === "Coming soon"}
                     onClick={() => onAddToCart(course)}
                   >
-                    {course.status === "Open"
-                      ? "Add to cart"
-                      : course.status === "Pre-register"
-                        ? "Reserve seat"
-                        : "Coming soon"}
-                    {course.status !== "Coming soon" && <ShoppingBag size={18} />}
+                    <span>
+                      {course.status === "Open"
+                        ? "Add to cart"
+                        : course.status === "Pre-register"
+                          ? "Reserve seat"
+                          : "Coming soon"}
+                    </span>
+                    {course.status !== "Coming soon" && <ShoppingBag size={17} />}
                   </button>
                 </div>
               </article>
@@ -1010,181 +1139,388 @@ function LearnPage({
   );
 }
 
-function AiPage({ onEnquire }: { onEnquire: () => void }) {
-  const pillar = pillars[3];
-  const offers = [
-    {
-      icon: <Film />,
-      title: "AI media",
-      text: "Concept-led AI films and visuals with human creative direction.",
-    },
-    {
-      icon: <Bot />,
-      title: "Assistants",
-      text: "Support and internal assistants trained on your brand knowledge.",
-    },
-    {
-      icon: <Zap />,
-      title: "Workflows",
-      text: "Repeatable automations for research, content, and operations.",
-    },
-  ];
-  return (
-    <>
-      <DivisionHero pillar={pillar} onEnquire={onEnquire} />
-      <section className="ai-offers section-shell">
-        {offers.map((offer) => (
-          <article key={offer.title}>
-            <span className="offer-icon">{offer.icon}</span>
-            <h2>{offer.title}</h2>
-            <p>{offer.text}</p>
-            <button onClick={onEnquire}>
-              Discuss <ArrowRight size={17} />
-            </button>
-          </article>
-        ))}
-      </section>
-      <section className="principle-band section-shell">
-        <p>AI should remove repetition.</p>
-        <strong>Not your voice.</strong>
-      </section>
-    </>
-  );
-}
+/* =========================================================================
+   TAB 5: WORK / PORTFOLIO (/portfolio)
+   ========================================================================= */
 
-function NextPage({ onEnquire }: { onEnquire: () => void }) {
-  return (
-    <>
-      <section className="next-page-hero">
-        <div className="section-shell">
-          <Link to="/" className="back-link back-link--light">
-            <ArrowLeft size={17} /> Home
-          </Link>
-          <h1>
-            DAMBAM
-            <br />
-            <span>NEXT</span>
-          </h1>
-          <div className="next-page-hero__footer">
-            <p>Software, websites, AI tools, and business automations.</p>
-            <button className="pill-button pill-button--light" onClick={onEnquire}>
-              Build with us <ArrowRight size={18} />
-            </button>
-          </div>
-        </div>
-      </section>
-      <section className="next-services section-shell">
-        {[
-          "AI-driven solutions",
-          "Digital infrastructure",
-          "Software & websites",
-          "Plugins & integrations",
-          "Intelligent automations",
-        ].map((item) => (
-          <div key={item}>
-            <h2>{item}</h2>
-            <ArrowRight />
-          </div>
-        ))}
-      </section>
-      <section className="next-case section-shell">
-        <div>
-          <img src="/portfolio/dambam-next-cover.png" alt="Dambam Next presentation cover" />
-        </div>
-        <div>
-          <h2>Company deck</h2>
-          <p>Read the full Dambam Next presentation in the work archive.</p>
-          <Link className="pill-button pill-button--dark" to="/portfolio">
-            Open deck <ArrowRight size={18} />
-          </Link>
-        </div>
-      </section>
-    </>
-  );
-}
-
-function PortfolioPage({ onOpen }: { onOpen: (item: MediaItem) => void }) {
+function PortfolioPage({
+  onOpen,
+  onEnquire,
+}: {
+  onOpen: (item: MediaItem) => void;
+  onEnquire: () => void;
+}) {
   const [openPdf, setOpenPdf] = useState(false);
+  const [filter, setFilter] = useState("All");
   const [uploadedItems] = useState<LocalMedia[]>(readLocalMedia);
+
+  const tabs = ["All", "Presentations", "Identity", "Campaigns", ...(uploadedItems.length ? ["Archive"] : [])];
+
+  const showPresentation = filter === "All" || filter === "Presentations";
+  const showIdentity = filter === "All" || filter === "Identity";
+  const showCampaigns = filter === "All" || filter === "Campaigns";
+  const showUploads = filter === "All" || filter === "Archive";
+
   return (
     <>
-      <section className="portfolio-hero section-shell">
-        <h1>Selected work</h1>
-        <p>Presentations, brand systems, and films.</p>
-      </section>
-      <section className="portfolio-grid section-shell">
-        <article className="portfolio-item portfolio-item--pdf">
-          <button
-            className="portfolio-cover"
-            onClick={() => setOpenPdf(true)}
-            aria-label="Open Dambam Next presentation"
-          >
-            <img src="/portfolio/dambam-next-cover.png" alt="Dambam Next presentation cover" />
-            <span>
-              <FileText /> PDF
-            </span>
+      <PageAuraHero
+        theme="work"
+        title="Selected work."
+        subtitle="Presentations, bilingual brand systems, commercial campaigns, and studio releases."
+        actions={
+          <button className="pill-button pill-button--dark" onClick={onEnquire}>
+            Start a project <ArrowUpRight size={17} />
           </button>
-          <div>
-            <p>Dambam Next</p>
-            <h2>Company presentation</h2>
-            <button className="inline-link" onClick={() => setOpenPdf(true)}>
-              Read deck <ArrowRight size={18} />
-            </button>
-          </div>
-        </article>
-        <article className="portfolio-item">
-          <div className="portfolio-cover portfolio-cover--identity">
-            <img src="/assets/dambam-logo-dark.jpg" alt="Dambam Studios bilingual visual identity" />
-          </div>
-          <div>
-            <p>Dambam Studios</p>
-            <h2>Bilingual identity</h2>
-            <span className="muted-label">Hausa + English</span>
-          </div>
-        </article>
-        {uploadedItems.map((item, index) => {
-          const poster = item.kind === "Image" ? item.url : youtubePoster(item.url);
-          const mediaItem: MediaItem = {
-            title: item.title,
-            type: item.kind,
-            tag: "Uploaded",
-            tone: (["ink", "pink", "cream", "red"] as const)[index % 4],
-            url: item.url,
-            managed: true,
-          };
-          return (
-            <article className="portfolio-item" key={item.id}>
+        }
+        stats={[
+          { value: "Deck", label: "Dambam Next interactive PDF" },
+          { value: "Identity", label: "Hausa & English systems" },
+          { value: "Archive", label: "Admin-published releases" },
+        ]}
+      />
+
+      <section className="page-band section-shell">
+        <div className="section-head-row">
+          <h2>Case studies &amp; archive</h2>
+          <div className="filter-tabs" role="tablist" aria-label="Filter work">
+            {tabs.map((tab) => (
               <button
-                className="portfolio-cover portfolio-cover--managed"
-                onClick={() => onOpen(mediaItem)}
-                aria-label={`Open ${item.title}`}
+                key={tab}
+                role="tab"
+                aria-selected={filter === tab}
+                className={filter === tab ? "is-active" : ""}
+                onClick={() => setFilter(tab)}
               >
-                {poster ? (
-                  <img src={poster} alt="" loading="lazy" />
-                ) : (
-                  <div className="managed-cover-mark">
-                    {item.kind === "PDF" ? <FileText /> : <Film />}
-                  </div>
-                )}
-                <span>
-                  <CirclePlay /> {item.kind}
+                {tab}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="work-archive-grid">
+          {showPresentation && (
+            <article className="archive-card">
+              <button
+                className="archive-card__visual archive-card__visual--violet"
+                onClick={() => setOpenPdf(true)}
+                aria-label="Open Dambam Next presentation"
+              >
+                <img
+                  src="/portfolio/dambam-next-cover.png"
+                  alt="Dambam Next company presentation cover"
+                />
+                <span className="archive-pill">
+                  <FileText size={14} /> PDF Deck
                 </span>
               </button>
-              <div>
-                <p>Studio Archive</p>
-                <h2>{item.title}</h2>
-                <button className="inline-link" onClick={() => onOpen(mediaItem)}>
-                  Open <ArrowRight size={18} />
+              <div className="archive-card__body">
+                <span>Dambam Next</span>
+                <h3>Company presentation</h3>
+                <button className="inline-link" onClick={() => setOpenPdf(true)}>
+                  Read deck in browser <ArrowUpRight size={16} />
                 </button>
               </div>
             </article>
-          );
-        })}
+          )}
+
+          {showIdentity && (
+            <article className="archive-card">
+              <div className="archive-card__visual archive-card__visual--poster-dark">
+                <img
+                  src="/assets/dambam-logo-dark.jpg"
+                  alt="Dambam Studios bilingual visual identity"
+                  loading="lazy"
+                />
+                <span className="archive-pill">Identity</span>
+              </div>
+              <div className="archive-card__body">
+                <span>Dambam Studios</span>
+                <h3>Bilingual visual identity</h3>
+                <p>Hausa and English typographic brand system.</p>
+              </div>
+            </article>
+          )}
+
+          {showCampaigns && (
+            <article className="archive-card">
+              <div className="archive-card__visual">
+                <img
+                  src="/assets/samples/social-marketing.jpg"
+                  alt="Footprint brand campaign review"
+                  loading="lazy"
+                />
+                <span className="archive-pill">Brand Partner</span>
+              </div>
+              <div className="archive-card__body">
+                <span>Footprint</span>
+                <h3>Brand direction &amp; campaign</h3>
+                <button className="inline-link" onClick={onEnquire}>
+                  Request similar scope <ArrowUpRight size={16} />
+                </button>
+              </div>
+            </article>
+          )}
+
+          {showIdentity && (
+            <article className="archive-card">
+              <div className="archive-card__visual archive-card__visual--poster-pink">
+                <img
+                  src="/assets/dambam-logo-pink.jpg"
+                  alt="Dambam Studios Hausa pink wordmark poster"
+                  loading="lazy"
+                />
+                <span className="archive-pill">Hausa Mark</span>
+              </div>
+              <div className="archive-card__body">
+                <span>Dambam Studios</span>
+                <h3>Cultural brand expression</h3>
+                <p>Signature warm cream and magenta identity posters.</p>
+              </div>
+            </article>
+          )}
+
+          {showUploads &&
+            uploadedItems.map((item, index) => {
+              const poster = item.kind === "Image" ? item.url : youtubePoster(item.url);
+              const mediaItem: MediaItem = {
+                title: item.title,
+                type: item.kind,
+                tag: "Uploaded",
+                tone: (["ink", "pink", "cream", "red"] as const)[index % 4],
+                url: item.url,
+                managed: true,
+              };
+              return (
+                <article className="archive-card" key={item.id}>
+                  <button
+                    className="archive-card__visual archive-card__visual--dark"
+                    onClick={() => onOpen(mediaItem)}
+                    aria-label={`Open ${item.title}`}
+                  >
+                    {poster ? (
+                      <img src={poster} alt={item.title} loading="lazy" />
+                    ) : (
+                      <div className="showcase-tile__fallback">
+                        {item.kind === "PDF" ? <FileText size={38} /> : <Film size={38} />}
+                      </div>
+                    )}
+                    <span className="archive-pill">
+                      <CirclePlay size={14} /> {item.kind}
+                    </span>
+                  </button>
+                  <div className="archive-card__body">
+                    <span>Studio Archive</span>
+                    <h3>{item.title}</h3>
+                    <button className="inline-link" onClick={() => onOpen(mediaItem)}>
+                      Open project <ArrowUpRight size={16} />
+                    </button>
+                  </div>
+                </article>
+              );
+            })}
+        </div>
       </section>
+
       {openPdf && <PdfViewer onClose={() => setOpenPdf(false)} />}
     </>
   );
 }
+
+/* =========================================================================
+   TAB 6: DAMBAM AI (/ai)
+   ========================================================================= */
+
+function AiPage({ onEnquire }: { onEnquire: () => void }) {
+  const offers = [
+    {
+      icon: <Film size={22} />,
+      title: "AI media production",
+      text: "Concept-led AI films, campaign visuals, and visual prototypes guided by a human creative director.",
+    },
+    {
+      icon: <Bot size={22} />,
+      title: "Brand assistants",
+      text: "Customer support and internal team assistants trained strictly on your approved brand knowledge.",
+    },
+    {
+      icon: <Workflow size={22} />,
+      title: "Creative workflows",
+      text: "Repeatable automations for research, content ops, client briefs, and daily studio approvals.",
+    },
+  ];
+
+  return (
+    <>
+      <PageAuraHero
+        theme="ai"
+        title="Useful intelligence."
+        subtitle="Human-led AI media, brand assistants, and workflow systems that remove repetition without flattening your voice."
+        actions={
+          <button className="pill-button pill-button--dark" onClick={onEnquire}>
+            Discuss an AI system <ArrowUpRight size={17} />
+          </button>
+        }
+        stats={[
+          { value: "Media", label: "concept-led AI visuals" },
+          { value: "Assistants", label: "grounded brand knowledge" },
+          { value: "Ops", label: "repeatable team workflows" },
+        ]}
+      />
+
+      <section className="page-band section-shell">
+        <div className="ai-diagram-banner" aria-label="How Dambam AI workflows operate">
+          <div className="ai-diagram-banner__copy">
+            <h2>One system, human-directed</h2>
+            <p>
+              Every AI system starts with your real brand assets, passes through structured guardrails,
+              and outputs production-ready work across channels.
+            </p>
+          </div>
+          <div className="ai-flow-nodes" aria-hidden="true">
+            <div className="ai-node">
+              <Layers size={18} />
+              <span>Brand Inputs</span>
+            </div>
+            <div className="ai-flow-line">
+              <span className="ai-pulse" />
+            </div>
+            <div className="ai-node ai-node--core">
+              <Sparkles size={18} />
+              <span>Dambam AI Core</span>
+            </div>
+            <div className="ai-flow-line">
+              <span className="ai-pulse ai-pulse--delay" />
+            </div>
+            <div className="ai-node-stack">
+              <div className="ai-node ai-node--sm">Media</div>
+              <div className="ai-node ai-node--sm">Assistants</div>
+              <div className="ai-node ai-node--sm">Automations</div>
+            </div>
+          </div>
+        </div>
+
+        <div className="feature-three-grid">
+          {offers.map((offer) => (
+            <article className="feature-card" key={offer.title}>
+              <span className="feature-card__icon">{offer.icon}</span>
+              <h3>{offer.title}</h3>
+              <p>{offer.text}</p>
+              <button className="inline-link" onClick={onEnquire}>
+                Discuss scope <ArrowUpRight size={16} />
+              </button>
+            </article>
+          ))}
+        </div>
+      </section>
+    </>
+  );
+}
+
+/* =========================================================================
+   TAB 7: DAMBAM NEXT (/next)
+   ========================================================================= */
+
+function NextPage({ onEnquire }: { onEnquire: () => void }) {
+  const [openPdf, setOpenPdf] = useState(false);
+
+  const capabilities = [
+    {
+      title: "Software & web platforms",
+      desc: "Fast, conversion-focused websites, client portals, and internal dashboards engineered to scale.",
+    },
+    {
+      title: "AI-driven products",
+      desc: "Custom assistants, workflow agents, and intelligent search integrated into your operations.",
+    },
+    {
+      title: "Digital infrastructure",
+      desc: "Payments, authentication, databases, and cloud deployments set up cleanly from day one.",
+    },
+    {
+      title: "Plugins & integrations",
+      desc: "Connecting CRM, WhatsApp, email, and analytics so your team stops moving data by hand.",
+    },
+  ];
+
+  return (
+    <>
+      <PageAuraHero
+        theme="next"
+        title="Dambam Next."
+        subtitle="Our sister technology company building software, websites, plugins, and intelligent automations for modern businesses."
+        actions={
+          <>
+            <button className="pill-button pill-button--dark" onClick={onEnquire}>
+              Build with Dambam Next <ArrowUpRight size={17} />
+            </button>
+            <button className="outline-pill outline-pill--filled" onClick={() => setOpenPdf(true)}>
+              Read company deck <FileText size={16} />
+            </button>
+          </>
+        }
+        stats={[
+          { value: "Web", label: "sites & custom apps" },
+          { value: "AI", label: "assistants & agents" },
+          { value: "Scale", label: "cloud & automations" },
+        ]}
+      />
+
+      <section className="page-band section-shell">
+        <div className="section-head-row">
+          <h2>What Dambam Next builds</h2>
+        </div>
+        <div className="next-cap-list">
+          {capabilities.map((cap) => (
+            <div className="next-cap-row" key={cap.title}>
+              <h3>{cap.title}</h3>
+              <p>{cap.desc}</p>
+              <button className="icon-circle-btn" onClick={onEnquire} aria-label={`Enquire about ${cap.title}`}>
+                <ArrowUpRight size={19} />
+              </button>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="page-band section-shell">
+        <div className="deck-split-card">
+          <div className="deck-split-card__visual">
+            <img
+              src="/portfolio/dambam-next-cover.png"
+              alt="Dambam Next presentation cover"
+              loading="lazy"
+            />
+          </div>
+          <div className="deck-split-card__copy">
+            <h2>See where Dambam Next is going</h2>
+            <p>
+              Open the full company presentation directly in your browser or download the PDF to
+              share with your team.
+            </p>
+            <div className="button-row">
+              <button className="pill-button pill-button--dark" onClick={() => setOpenPdf(true)}>
+                Open presentation <ArrowUpRight size={17} />
+              </button>
+              <a
+                className="outline-pill"
+                href="/portfolio/dambam-next-presentation.pdf"
+                download
+              >
+                <Download size={16} /> Download PDF
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {openPdf && <PdfViewer onClose={() => setOpenPdf(false)} />}
+    </>
+  );
+}
+
+/* =========================================================================
+   TAB 8: STUDENT HUB (/account)
+   ========================================================================= */
 
 function StudentHub({
   learner,
@@ -1199,16 +1535,20 @@ function StudentHub({
   onLogin: () => void;
   onSignOut: () => void;
 }) {
+  const [activeCourse, setActiveCourse] = useState<Course | null>(null);
+
   if (!learner) {
     return (
-      <section className="account-gate section-shell">
-        <div>
-          <LockKeyhole />
-          <h1>Sign in to continue.</h1>
-          <p>Your enrolled courses and reservations live here.</p>
-          <button className="pill-button pill-button--dark" onClick={onLogin}>
-            Student login <ArrowRight size={18} />
-          </button>
+      <section className="soul-hero soul-hero--learn" data-enter>
+        <div className="section-shell account-gate-wrap">
+          <div className="account-gate-card">
+            <LockKeyhole size={28} />
+            <h1>Student Hub</h1>
+            <p>Sign in to view your enrolled courses, lesson syllabus, and reservations.</p>
+            <button className="pill-button pill-button--dark" onClick={onLogin}>
+              Sign in to continue <ArrowRight size={17} />
+            </button>
+          </div>
         </div>
       </section>
     );
@@ -1219,74 +1559,122 @@ function StudentHub({
   );
   const ownedIds = studentRecord?.enrolledCourseIds ?? [];
   const ownedCourses = courses.filter((c) => ownedIds.includes(c.id));
+  const totalLessons = ownedCourses.reduce((sum, c) => sum + c.lessons, 0);
 
   return (
-    <section className="student-home section-shell">
-      <header className="student-home__header">
-        <div>
-          <h1>Hi, {studentRecord?.name ?? learner.name}.</h1>
-          <p>
-            {learner.email}
-            {studentRecord?.status === "Suspended" && " · Account suspended"}
-          </p>
+    <>
+      <PageAuraHero
+        theme="learn"
+        title={`Hi, ${studentRecord?.name ?? learner.name}.`}
+        subtitle={`${learner.email}${studentRecord?.status === "Suspended" ? " — Account suspended" : ""}`}
+        actions={
+          <>
+            <Link className="pill-button pill-button--dark" to="/learn">
+              Browse courses <ArrowUpRight size={17} />
+            </Link>
+            <button className="outline-pill outline-pill--filled" onClick={onSignOut}>
+              <LogOut size={16} /> Sign out
+            </button>
+          </>
+        }
+        stats={[
+          { value: String(ownedCourses.length).padStart(2, "0"), label: "enrolled courses" },
+          { value: String(totalLessons), label: "unlocked lessons" },
+          { value: studentRecord?.status ?? "Active", label: "account status" },
+        ]}
+      />
+
+      <section className="page-band section-shell">
+        <div className="section-head-row">
+          <h2>Your courses</h2>
         </div>
-        <div>
-          <Link className="pill-button pill-button--outline" to="/learn">
-            Browse courses
-          </Link>
-          <button className="text-button" onClick={onSignOut}>
-            <LogOut size={17} /> Sign out
-          </button>
-        </div>
-      </header>
-      <div className="student-home__courses">
-        <div className="dashboard-section-title">
-          <h2>Enrolled courses</h2>
-          <span>{ownedCourses.length}</span>
-        </div>
+
         {ownedCourses.length ? (
-          <div className="owned-course-grid">
+          <div className="course-grid">
             {ownedCourses.map((course) => (
-              <article className="owned-course-card" key={course.id}>
-                <img src={course.image} alt={course.imageAlt} />
-                <div>
-                  <small>{course.category}</small>
+              <article className="course-card" key={course.id}>
+                <div className="course-card__visual">
+                  <img src={course.image} alt={course.imageAlt} loading="lazy" />
+                  <div className="course-card__badges">
+                    <span className="course-pill">
+                      {course.status === "Pre-register" ? "Reserved" : "Enrolled"}
+                    </span>
+                  </div>
+                </div>
+                <div className="course-card__body">
+                  <span className="course-card__cat">{course.category}</span>
                   <h3>{course.title}</h3>
-                  <p>
+                  <p className="course-card__desc">
                     {course.status === "Pre-register"
-                      ? "Seat reserved — we will notify you when lessons open."
-                      : `${course.lessons} lessons unlocked and ready.`}
+                      ? "Your seat is confirmed. Lessons unlock when the cohort opens."
+                      : `${course.lessons} lessons unlocked and ready to watch.`}
                   </p>
-                  <button>
-                    {course.status === "Open" ? "Start course" : "View reservation"}
-                    <ArrowRight size={17} />
+                  <button
+                    className="course-action-btn"
+                    onClick={() => setActiveCourse(course)}
+                  >
+                    <span>
+                      {course.status === "Open" ? "Open course syllabus" : "View reservation"}
+                    </span>
+                    <ArrowUpRight size={17} />
                   </button>
                 </div>
               </article>
             ))}
           </div>
         ) : (
-          <div className="empty-state">
-            <BookOpen />
+          <div className="empty-panel">
+            <BookOpen size={30} />
             <h3>No courses enrolled yet</h3>
-            <p>Add a course to your cart or ask an admin to grant access.</p>
+            <p>Explore Dambam Learn to enroll in a course or apply a promo code at checkout.</p>
             <Link className="pill-button pill-button--dark" to="/learn">
-              Find a course
+              Explore courses <ArrowRight size={17} />
             </Link>
           </div>
         )}
-      </div>
-    </section>
+      </section>
+
+      {activeCourse && (
+        <OverlayShell onClose={() => setActiveCourse(null)} label={activeCourse.title}>
+          <div className="dialog-heading">
+            <h2>{activeCourse.title}</h2>
+            <p>{activeCourse.description}</p>
+          </div>
+          <div className="syllabus-list">
+            {Array.from({ length: Math.min(6, activeCourse.lessons) }, (_, idx) => (
+              <div className="syllabus-row" key={idx}>
+                <span className="syllabus-index">0{idx + 1}</span>
+                <strong>
+                  {idx === 0
+                    ? "Orientation & creative setup"
+                    : idx === 1
+                      ? "Core framework & real studio breakdown"
+                      : idx === 2
+                        ? "Hands-on production sprint"
+                        : idx === 3
+                          ? "Critique, pacing & polish"
+                          : idx === 4
+                            ? "Client delivery & positioning"
+                            : "Final capstone project"}
+                </strong>
+                <CirclePlay size={18} />
+              </div>
+            ))}
+          </div>
+          <button
+            className="pill-button pill-button--dark"
+            onClick={() => setActiveCourse(null)}
+          >
+            Close syllabus
+          </button>
+        </OverlayShell>
+      )}
+    </>
   );
 }
 
 /* =========================================================================
-   FULL STUDIO ADMIN DASHBOARD
-   - Overview (Revenue, Students, Active Courses, Discounts, Recent Orders)
-   - Courses & Pricing (Create, Edit title/category/lessons/status/price/sale price, Delete)
-   - Discounts & Promo Codes (Create % or Fixed ₦ codes, scope to course or all, toggle active, usage limits)
-   - Students & Users (Search, filter, Add user/student, edit role/status, grant/revoke course enrollments)
-   - Media, Enquiries & Rate Cards
+   TAB 9: FULL STUDIO ADMIN DASHBOARD (/admin & /admin/login)
    ========================================================================= */
 
 function AdminLogin({ onSuccess }: { onSuccess: () => void }) {
@@ -1305,9 +1693,9 @@ function AdminLogin({ onSuccess }: { onSuccess: () => void }) {
     <section className="admin-login-page">
       <div className="admin-login-card">
         <BrandLockup />
-        <div>
+        <div className="admin-login-card__intro">
           <h1>Studio Admin</h1>
-          <p>Manage courses, pricing, discounts, students, and media.</p>
+          <p>Manage students, users, courses, prices, promo codes, and studio media.</p>
         </div>
         <form onSubmit={submit}>
           <label>
@@ -1341,12 +1729,12 @@ function AdminLogin({ onSuccess }: { onSuccess: () => void }) {
         </form>
         <div className="demo-credentials">
           <LockKeyhole size={18} />
-          <p>
-            <strong>Demo login</strong>
-            <span>admin@dambam.studio · dambam-admin</span>
-          </p>
+          <div>
+            <strong>Demo admin credentials</strong>
+            <span>admin@dambam.studio / dambam-admin</span>
+          </div>
         </div>
-        <Link to="/">
+        <Link className="admin-back-link" to="/">
           <ArrowLeft size={16} /> Back to website
         </Link>
       </div>
@@ -1400,7 +1788,7 @@ function AdminDashboard({
     <section className="admin-page">
       <aside className="admin-sidebar">
         <BrandLockup inverse />
-        <small>ADMIN CONSOLE</small>
+        <small className="admin-sidebar__label">Admin console</small>
         <nav aria-label="Admin sections">
           {navItems.map((item) => (
             <button
@@ -1415,10 +1803,10 @@ function AdminDashboard({
         </nav>
         <div className="admin-sidebar__bottom">
           <Link to="/">
-            <ExternalLink /> <span>View website</span>
+            <ExternalLink size={17} /> <span>View website</span>
           </Link>
           <button onClick={onSignOut}>
-            <LogOut /> <span>Sign out</span>
+            <LogOut size={17} /> <span>Sign out</span>
           </button>
         </div>
       </aside>
@@ -1430,11 +1818,11 @@ function AdminDashboard({
             <p className="admin-subtitle">{sectionSubtitle(section)}</p>
           </div>
           <div className="admin-header-actions">
-            <Link className="pill-button pill-button--outline admin-preview-btn" to="/learn">
+            <Link className="outline-pill admin-preview-btn" to="/learn">
               Preview Learn <ExternalLink size={15} />
             </Link>
-            <div className="admin-profile">
-              <div>DB</div>
+            <div className="admin-profile" aria-label="Admin profile">
+              DB
             </div>
           </div>
         </header>
@@ -1478,10 +1866,10 @@ function AdminDashboard({
 
 function sectionSubtitle(section: AdminSection): string {
   const map: Record<AdminSection, string> = {
-    Overview: "Track enrollments, revenue, active discounts, and recent orders.",
-    "Courses & Pricing": "Add courses, update regular or sale prices, and control availability.",
+    Overview: "Track enrollments, revenue, active promo codes, and recent orders.",
+    "Courses & Pricing": "Add courses, edit regular or sale prices, and control status.",
     Discounts: "Create percentage or fixed Naira promo codes for checkout.",
-    "Students & Users": "Manage users, roles, account status, and course enrollments.",
+    "Students & Users": "Manage students, roles, account status, and course access.",
     Media: "Publish films, embeds, and visual projects to Media & Work.",
     Enquiries: "Review incoming client project briefs.",
     "Rate Cards": "Manage downloadable PDF service guides.",
@@ -1491,13 +1879,13 @@ function sectionSubtitle(section: AdminSection): string {
 
 function adminIcon(item: AdminSection): ReactNode {
   const icons: Record<AdminSection, ReactNode> = {
-    Overview: <LayoutDashboard />,
-    "Courses & Pricing": <BookOpen />,
-    Discounts: <Percent />,
-    "Students & Users": <Users />,
-    Media: <Film />,
-    Enquiries: <MessageCircle />,
-    "Rate Cards": <Download />,
+    Overview: <LayoutDashboard size={18} />,
+    "Courses & Pricing": <BookOpen size={18} />,
+    Discounts: <Percent size={18} />,
+    "Students & Users": <Users size={18} />,
+    Media: <Film size={18} />,
+    Enquiries: <MessageCircle size={18} />,
+    "Rate Cards": <Download size={18} />,
   };
   return icons[item];
 }
@@ -1520,7 +1908,9 @@ function AdminOverview({
   const totalRevenue = students.reduce((sum, s) => sum + (s.totalSpentNgn || 0), 0);
   const totalEnrollments = students.reduce((sum, s) => sum + s.enrolledCourseIds.length, 0);
   const activeDiscounts = discounts.filter((d) => d.active).length;
-  const openCourses = courses.filter((c) => c.status === "Open" || c.status === "Pre-register").length;
+  const openCourses = courses.filter(
+    (c) => c.status === "Open" || c.status === "Pre-register"
+  ).length;
 
   return (
     <div className="admin-stack">
@@ -1702,7 +2092,7 @@ function AdminCoursePricingManager({
           : c
       );
       onUpdateCourses(next);
-      setNotice("Course & pricing updated.");
+      setNotice("Course and pricing updated.");
       resetForm();
     } else {
       const created: Course = {
@@ -1791,14 +2181,14 @@ function AdminCoursePricingManager({
             />
           </label>
           <label>
-            Discounted sale price (₦, optional)
+            Sale price (₦, optional)
             <input
               type="number"
               min={0}
               step={500}
               value={salePriceInput}
               onChange={(e) => setSalePriceInput(e.target.value)}
-              placeholder="Leave blank if no sale"
+              placeholder="Leave blank if none"
             />
           </label>
         </div>
@@ -1880,7 +2270,7 @@ function AdminCoursePricingManager({
                       {course.status}
                     </span>
                     <small>
-                      {course.category} · {course.lessons} lessons
+                      {course.category} ({course.lessons} lessons)
                     </small>
                   </div>
                   <strong>{course.title}</strong>
@@ -1911,7 +2301,7 @@ function AdminCoursePricingManager({
                     aria-label={`Edit ${course.title}`}
                     title="Edit course & price"
                   >
-                    <Pencil />
+                    <Pencil size={16} />
                   </button>
                   <button
                     className="icon-button"
@@ -1919,7 +2309,7 @@ function AdminCoursePricingManager({
                     aria-label={`Delete ${course.title}`}
                     title="Delete course"
                   >
-                    <Trash2 />
+                    <Trash2 size={16} />
                   </button>
                 </div>
               </article>
@@ -2070,18 +2460,23 @@ function AdminDiscountManager({
                 : courses.find((c) => c.id === d.courseId)?.title ?? "Specific course";
             return (
               <article key={d.id} className="admin-discount-row">
-                <span className={cx("admin-badge", d.active ? "admin-badge--pink" : "admin-badge--muted")}>
+                <span
+                  className={cx(
+                    "admin-badge",
+                    d.active ? "admin-badge--pink" : "admin-badge--muted"
+                  )}
+                >
                   {d.code}
                 </span>
                 <div>
                   <strong>
-                    {d.type === "percent" ? `${d.value}% off` : `${formatNgn(d.value)} off`} ·{" "}
+                    {d.type === "percent" ? `${d.value}% off` : `${formatNgn(d.value)} off`} —{" "}
                     {targetName}
                   </strong>
                   <small>
                     Used {d.usedCount}
-                    {typeof d.maxUses === "number" ? ` / ${d.maxUses}` : ""} times ·{" "}
-                    {d.active ? "Active" : "Paused"}
+                    {typeof d.maxUses === "number" ? ` / ${d.maxUses}` : ""} times (
+                    {d.active ? "Active" : "Paused"})
                   </small>
                 </div>
                 <div className="admin-row-actions">
@@ -2097,7 +2492,7 @@ function AdminDiscountManager({
                     onClick={() => deleteDiscount(d.id)}
                     aria-label={`Delete ${d.code}`}
                   >
-                    <Trash2 />
+                    <Trash2 size={16} />
                   </button>
                 </div>
               </article>
@@ -2366,7 +2761,7 @@ function AdminStudentManager({
               <h2>{selectedUser.name}</h2>
               <p className="admin-muted">
                 {selectedUser.email}
-                {selectedUser.phone ? ` · ${selectedUser.phone}` : ""} · Total spent:{" "}
+                {selectedUser.phone ? ` — ${selectedUser.phone}` : ""} — Total spent:{" "}
                 <strong>{formatNgn(selectedUser.totalSpentNgn)}</strong>
               </p>
             </div>
@@ -2396,7 +2791,7 @@ function AdminStudentManager({
                 onClick={() => deleteStudent(selectedUser.id)}
                 aria-label={`Delete ${selectedUser.name}`}
               >
-                <Trash2 />
+                <Trash2 size={16} />
               </button>
             </div>
           </div>
@@ -2474,7 +2869,7 @@ function AdminMediaManager({
       <form className="manager-form" onSubmit={addItem}>
         <div className="dashboard-section-title">
           <h2>Add media</h2>
-          <span>Media + Work</span>
+          <span>Media &amp; Work</span>
         </div>
         <label>
           Title
@@ -2522,11 +2917,11 @@ function AdminMediaManager({
         </div>
         {items.length ? (
           items.map((item) => (
-            <article key={item.id}>
-              <span>{item.kind}</span>
+            <article className="admin-discount-row" key={item.id}>
+              <span className="admin-badge admin-badge--violet">{item.kind}</span>
               <div>
                 <strong>{item.title}</strong>
-                <a href={item.url} target="_blank" rel="noreferrer">
+                <a className="admin-url" href={item.url} target="_blank" rel="noreferrer">
                   {item.url}
                 </a>
               </div>
@@ -2535,7 +2930,7 @@ function AdminMediaManager({
                 onClick={() => removeItem(item.id)}
                 aria-label={`Remove ${item.title}`}
               >
-                <Trash2 />
+                <Trash2 size={16} />
               </button>
             </article>
           ))
@@ -2553,7 +2948,7 @@ function AdminMediaManager({
 
 function BriefManager({ briefs }: { briefs: LocalServiceBrief[] }) {
   return (
-    <div className="brief-manager">
+    <div className="admin-panel">
       <div className="dashboard-section-title">
         <h2>Service briefs</h2>
         <span>{briefs.length} received</span>
@@ -2561,9 +2956,9 @@ function BriefManager({ briefs }: { briefs: LocalServiceBrief[] }) {
       {briefs.length ? (
         <div className="brief-manager__list">
           {[...briefs].reverse().map((brief) => (
-            <article key={brief.id}>
-              <div className="brief-manager__top">
-                <span>{brief.service}</span>
+            <article className="brief-card" key={brief.id}>
+              <div className="brief-card__top">
+                <span className="admin-badge admin-badge--pink">{brief.service}</span>
                 <time dateTime={brief.createdAt}>
                   {new Date(brief.createdAt).toLocaleDateString("en-NG", {
                     day: "numeric",
@@ -2585,7 +2980,7 @@ function BriefManager({ briefs }: { briefs: LocalServiceBrief[] }) {
                 </div>
                 <div>
                   <dt>WhatsApp</dt>
-                  <dd>{brief.phone}</dd>
+                  <dd>{brief.phone || "—"}</dd>
                 </div>
                 <div>
                   <dt>Budget</dt>
@@ -2691,12 +3086,12 @@ function DownloadManager() {
         </div>
         {items.length ? (
           items.map((item) => (
-            <article key={item.id}>
-              <span>PDF</span>
+            <article className="admin-discount-row" key={item.id}>
+              <span className="admin-badge admin-badge--pink">PDF</span>
               <div>
                 <strong>{item.title}</strong>
-                <a href={item.url} target="_blank" rel="noreferrer">
-                  {item.service} / {item.url}
+                <a className="admin-url" href={item.url} target="_blank" rel="noreferrer">
+                  {item.service} — {item.url}
                 </a>
               </div>
               <button
@@ -2704,7 +3099,7 @@ function DownloadManager() {
                 onClick={() => remove(item.id)}
                 aria-label={`Remove ${item.title}`}
               >
-                <Trash2 />
+                <Trash2 size={16} />
               </button>
             </article>
           ))
@@ -2722,18 +3117,21 @@ function DownloadManager() {
 
 function NotFound() {
   return (
-    <section className="not-found section-shell">
-      <span>404</span>
-      <h1>Page not found.</h1>
-      <Link className="pill-button pill-button--dark" to="/">
-        Back home <ArrowRight />
-      </Link>
-    </section>
+    <PageAuraHero
+      theme="home"
+      title="Page not found."
+      subtitle="That link does not exist. Head back to Dambam Studios to explore our work and courses."
+      actions={
+        <Link className="pill-button pill-button--dark" to="/">
+          Back home <ArrowRight size={17} />
+        </Link>
+      }
+    />
   );
 }
 
 /* =========================================================================
-   DIALOGS & CART WITH PROMO CODE SUPPORT
+   DIALOGS, CART WITH PROMO CODES & FOOTER
    ========================================================================= */
 
 function OverlayShell({
@@ -2803,7 +3201,7 @@ function OverlayShell({
         aria-label={label}
       >
         <button className="dialog-close" onClick={onClose} aria-label="Close dialog">
-          <X />
+          <X size={20} />
         </button>
         {children}
       </section>
@@ -2957,9 +3355,7 @@ function AssistantDialog({ onClose }: { onClose: () => void }) {
       }))
       .sort((a, b) => b.score - a.score);
     const found = exact ?? (ranked[0]?.score ? ranked[0].faq : undefined);
-    setAnswer(
-      found?.[1] || "Use Contact us so our team can reply with the right scope."
-    );
+    setAnswer(found?.[1] || "Use Contact us so our team can reply with the right scope.");
   };
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -2967,17 +3363,8 @@ function AssistantDialog({ onClose }: { onClose: () => void }) {
   };
   return (
     <OverlayShell onClose={onClose} label="Dambam AI assistant">
-      <div className="assistant-heading">
-        <span>
-          <Bot />
-        </span>
-        <div>
-          <small>DAMBAM ASSISTANT</small>
-          <h2>Ask a question</h2>
-        </div>
-      </div>
-      <div className="assistant-answer">
-        <Bot size={19} />
+      <div className="dialog-heading">
+        <h2>Ask Dambam</h2>
         <p>{answer}</p>
       </div>
       <div className="suggestion-list">
@@ -2988,7 +3375,7 @@ function AssistantDialog({ onClose }: { onClose: () => void }) {
           </button>
         ))}
       </div>
-      <form className="assistant-input" onSubmit={submit}>
+      <form className="cart-promo-form" onSubmit={submit}>
         <label htmlFor="assistant-question" className="sr-only">
           Your question
         </label>
@@ -2999,8 +3386,8 @@ function AssistantDialog({ onClose }: { onClose: () => void }) {
           onChange={(event) => setQuestion(event.target.value)}
           placeholder="Ask about services, courses, or Dambam Next…"
         />
-        <button aria-label="Send question">
-          <ArrowRight />
+        <button type="submit" aria-label="Send question">
+          Send
         </button>
       </form>
     </OverlayShell>
@@ -3039,11 +3426,11 @@ function CartDialog({
 
   return (
     <OverlayShell onClose={onClose} label="Course cart">
-      <div className="cart-heading">
+      <div className="dialog-heading">
         <h2>Your cart</h2>
         <p>
           {cart.length
-            ? `${cart.length} ${cart.length === 1 ? "course" : "courses"}`
+            ? `${cart.length} ${cart.length === 1 ? "course" : "courses"} selected`
             : "Your cart is empty."}
         </p>
       </div>
@@ -3059,10 +3446,11 @@ function CartDialog({
                   <strong>{formatNgn(effectiveCoursePrice(course))}</strong>
                 </div>
                 <button
+                  className="icon-button"
                   onClick={() => onRemove(course.id)}
                   aria-label={`Remove ${course.title}`}
                 >
-                  <Trash2 size={18} />
+                  <Trash2 size={16} />
                 </button>
               </article>
             ))}
@@ -3117,8 +3505,8 @@ function CartDialog({
           )}
         </>
       ) : (
-        <div className="cart-empty">
-          <ShoppingBag />
+        <div className="empty-state">
+          <ShoppingBag size={30} />
           <h3>Nothing in your cart</h3>
           <Link className="pill-button pill-button--dark" to="/learn" onClick={onClose}>
             Browse courses
@@ -3145,28 +3533,24 @@ function MediaDialog({ item, onClose }: { item: MediaItem; onClose: () => void }
           />
         </div>
       ) : item.url ? (
-        <a
-          className={`video-placeholder video-placeholder--${item.tone}`}
-          href={item.url}
-          target="_blank"
-          rel="noreferrer"
-        >
-          <ExternalLink size={52} />
+        <a className="video-placeholder" href={item.url} target="_blank" rel="noreferrer">
+          <ExternalLink size={44} />
           <span>Open {item.type}</span>
         </a>
       ) : (
-        <div className={`video-placeholder video-placeholder--${item.tone}`}>
-          <CirclePlay size={64} />
-          <span>Video preview</span>
+        <div className="video-placeholder">
+          {item.image && <img src={item.image} alt={item.title} />}
+          <div className="video-placeholder__badge">
+            <CirclePlay size={44} />
+            <span>Preview ready — attach YouTube or Vimeo link in Studio Admin</span>
+          </div>
         </div>
       )}
       <div className="video-copy">
-        <div>
-          <h2>{item.title}</h2>
-        </div>
-        <p>
-          {item.tag} · {item.type}
-        </p>
+        <h2>{item.title}</h2>
+        <span>
+          {item.tag} / {item.type}
+        </span>
       </div>
     </OverlayShell>
   );
@@ -3198,15 +3582,15 @@ function PdfViewer({ onClose }: { onClose: () => void }) {
     >
       <header>
         <div>
-          <FileText />
-          <span>Dambam Next / Company presentation</span>
+          <FileText size={18} />
+          <span>Dambam Next — Company presentation</span>
         </div>
         <div>
           <a href="/portfolio/dambam-next-presentation.pdf" download>
-            <Download size={18} /> Download
+            <Download size={17} /> Download
           </a>
           <button ref={closeButtonRef} onClick={onClose} aria-label="Close presentation">
-            <X />
+            <X size={18} />
           </button>
         </div>
       </header>
@@ -3217,10 +3601,6 @@ function PdfViewer({ onClose }: { onClose: () => void }) {
     </div>
   );
 }
-
-/* =========================================================================
-   DARK FOOTER — Reference Layout ("Let's build your future together!")
-   ========================================================================= */
 
 function SiteFooter({ onEnquire }: { onEnquire: () => void }) {
   return (
@@ -3241,7 +3621,7 @@ function SiteFooter({ onEnquire }: { onEnquire: () => void }) {
         <div className="soul-footer__columns">
           <div className="soul-footer__brand">
             <BrandLockup inverse />
-            <small>dambamstudios © {new Date().getFullYear()}</small>
+            <small>Dambam Studios © {new Date().getFullYear()}</small>
           </div>
 
           <nav className="soul-footer__nav" aria-label="Pages">
@@ -3261,11 +3641,11 @@ function SiteFooter({ onEnquire }: { onEnquire: () => void }) {
 
           <div className="soul-footer__meta">
             <p>
-              <strong>DAMBAM STUDIOS</strong>
+              <strong>Dambam Studios</strong>
               <br />
-              Creative Media, Brand Strategy, Creator Education &amp; Digital Systems.
+              Creative media, brand strategy, creator education, and digital systems.
               <br />
-              Hausa-rooted · Globally fluent.
+              Hausa-rooted, globally fluent.
             </p>
           </div>
         </div>
