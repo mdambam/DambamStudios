@@ -400,15 +400,6 @@ select:focus-visible {
   border-radius: inherit;
   pointer-events: none;
 }
-.pillar-card::after {
-  content: "";
-  position: absolute;
-  z-index: 3;
-  inset: 0 0 auto;
-  height: 5px;
-  background: var(--card-accent);
-  pointer-events: none;
-}
 .pillar-card--media { --card-accent: var(--pink); --card-accent-ink: var(--on-hot); }
 .pillar-card--brand { --card-accent: var(--coral); --card-accent-ink: var(--on-hot); }
 .pillar-card--learn { --card-accent: var(--cream); --card-accent-ink: var(--ink); }
@@ -1600,10 +1591,6 @@ select:focus-visible {
   --card-height: clamp(390px, 50svh, 490px);
   margin-bottom: 44px;
   border-radius: 28px;
-}
-
-.pillar-card::after {
-  display: none;
 }
 
 .pillar-card__main {
