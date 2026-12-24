@@ -275,15 +275,12 @@ function BrandStoryGrid({ onEnquire }: { onEnquire: () => void }) {
       <div className="section-heading section-heading--row">
         <h2 id="brand-stories-title">What we do.</h2>
       </div>
-      <div className="brand-story-grid">
-        {brandServices.map((service, index) => (
-          <article className={cx("brand-story-card", index === 0 && "brand-story-card--wide")} key={service.title}>
-            <img src={service.image} alt={service.imageAlt} width="1600" height="900" loading="lazy" decoding="async" />
-            <span className="brand-story-card__shade" aria-hidden="true" />
-            <div className="brand-story-card__content">
-              <h3>{service.title}</h3>
-              <button type="button" onClick={onEnquire}>Request service <ArrowRight size={17} /></button>
-            </div>
+      <div className="brand-story-grid brand-story-grid--minimal">
+        {brandServices.map((service) => (
+          <article className="brand-service-item" key={service.title}>
+            <h3>{service.title}</h3>
+            <p>{service.text}</p>
+            <button type="button" onClick={onEnquire}>Request service <ArrowRight size={17} /></button>
           </article>
         ))}
       </div>
@@ -316,9 +313,13 @@ function CoursePreview() {
       </div>
       <div className="course-preview__rail">
         {courses.map((course) => (
-          <Link className="course-preview-card" to="/learn" key={course.title}>
-            <div className="course-preview-card__image"><img src={course.image} alt={course.imageAlt} width="1600" height="1000" loading="lazy" decoding="async" style={{ objectPosition: course.objectPosition }} /></div>
-            <div><h3>{course.title}</h3><p>{course.status} · {course.lessons} lessons</p></div>
+          <Link className="course-preview-card course-preview-card--text" to="/learn" key={course.title}>
+            <span className="course-status-pill">{course.status}</span>
+            <h3>{course.title}</h3>
+            <div className="course-preview-card__meta">
+              <span>{course.lessons} lessons · {course.price}</span>
+              <ArrowRight size={17} />
+            </div>
           </Link>
         ))}
       </div>
@@ -371,20 +372,9 @@ function StackedPillars() {
           <Link
             to={pillar.href}
             key={pillar.key}
-            className={`pillar-card pillar-card--${pillar.key}`}
+            className={`pillar-card pillar-card--${pillar.key} pillar-card--typographic`}
             style={{ "--stack-index": index } as CSSProperties}
           >
-            <img
-              className="pillar-card__image"
-              src={pillar.image}
-              alt={pillar.imageAlt}
-              width="1600"
-              height="900"
-              loading="lazy"
-              decoding="async"
-              style={{ objectPosition: pillar.objectPosition }}
-            />
-            <span className="pillar-card__scrim" aria-hidden="true" />
             <div className="pillar-card__content">
               <div className="pillar-card__top"><span>{pillar.eyebrow}</span></div>
               <div className="pillar-card__main">
@@ -409,18 +399,14 @@ function SelectedWork() {
         <h2 id="work-title">Selected work.</h2>
         <Link className="inline-link" to="/portfolio">All work <ArrowRight size={18} /></Link>
       </div>
-      <div className="work-grid">
-        <Link to="/portfolio" className="work-card work-card--large">
+      <div className="work-grid work-grid--two">
+        <Link to="/portfolio" className="work-card">
           <img src="/assets/samples/social-marketing.jpg" alt="African creative team reviewing a social campaign" width="1600" height="900" loading="lazy" decoding="async" />
           <div><span>Brand</span><h3>Footprint</h3></div>
         </Link>
         <Link to="/portfolio" className="work-card work-card--identity">
           <img src="/assets/dambam-logo-dark.jpg" alt="Dambam Studios Hausa identity" loading="lazy" />
           <div><span>Identity</span><h3>Dambam Studios</h3></div>
-        </Link>
-        <Link to="/media" className="work-card work-card--film">
-          <img src="/assets/samples/media-production.jpg" alt="African director working on a commercial production" width="1600" height="900" loading="lazy" decoding="async" />
-          <div><span>Media</span><h3>Stories in motion</h3></div>
         </Link>
       </div>
     </section>
@@ -533,12 +519,17 @@ function LearnPage({ onAddToCart, onLogin, onCart, cartCount, learner }: { onAdd
       <section className="courses-section section-shell">
         <div className="course-grid">
           {availableCourses.map((course) => (
-            <article className={`course-card course-card--${course.accent}`} key={course.id}>
-              <div className="course-card__visual">
-                <img src={course.image} alt={course.imageAlt} width="1600" height="1000" loading="lazy" decoding="async" style={{ objectPosition: course.objectPosition }} />
-                <div className="course-card__top"><span>{course.status}</span></div>
+            <article className={`course-card course-card--${course.accent} course-card--text`} key={course.id}>
+              <div className="course-card__body">
+                <div className="course-card__head">
+                  <p>{course.category}</p>
+                  <span className="course-status-pill">{course.status}</span>
+                </div>
+                <h3>{course.title}</h3>
+                <p className="course-card__desc">{course.description}</p>
+                <div className="course-meta"><span>{course.lessons} lessons</span><strong>{course.price}</strong></div>
+                <button disabled={course.status === "Coming soon"} onClick={() => onAddToCart(course)}>{course.status === "Open" ? "Add to cart" : course.status === "Pre-register" ? "Reserve seat" : "Coming soon"}{course.status !== "Coming soon" && <ShoppingBag size={18} />}</button>
               </div>
-              <div className="course-card__body"><p>{course.category}</p><h3>{course.title}</h3><div className="course-meta"><span>{course.lessons} lessons</span><strong>{course.price}</strong></div><button disabled={course.status === "Coming soon"} onClick={() => onAddToCart(course)}>{course.status === "Open" ? "Add to cart" : course.status === "Pre-register" ? "Reserve seat" : "Coming soon"}{course.status !== "Coming soon" && <ShoppingBag size={18} />}</button></div>
             </article>
           ))}
         </div>
